@@ -70,6 +70,22 @@ export const plansOptions = () =>
     staleTime: 60 * 60 * 1000,
   })
 
+/** Platform owner only: change a plan's price and limits. */
+export function useUpdatePlan() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ uid, data }: { uid: string; data: Partial<Plan> }) =>
+      httpV1.patch<Plan>(`/subscriptions/${uid}`, data).then((r) => r.data),
+    onSuccess: (plan) => {
+      toast.success(`${plan.name} updated`)
+      // limits and prices show up on these screens too
+      for (const key of ["plans", "platform", "billing", "organizations"]) {
+        qc.invalidateQueries({ queryKey: [key] })
+      }
+    },
+  })
+}
+
 // ---- expenses -----------------------------------------------------------------
 export const useExpenses = (params?: Record<string, unknown>) =>
   useQuery({

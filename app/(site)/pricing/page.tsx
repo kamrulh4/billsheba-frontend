@@ -5,7 +5,7 @@ import { ogImage, siteConfig } from "@/lib/site-config"
 export const metadata: Metadata = {
   title: "Pricing — ISP billing software, 14-day free trial",
   description:
-    "Simple monthly pricing for ISP billing software in Bangladesh. Start free for 14 days. Plans from ৳1,000/month with MikroTik control, Bangla SMS and bKash/Nagad payment portal.",
+    "Simple monthly pricing for ISP billing software in Bangladesh. Start free for 14 days. Monthly plans with MikroTik control, Bangla SMS and bKash/Nagad payment portal.",
   alternates: {
     canonical: "/pricing",
     languages: { en: "/pricing", bn: "/bn/pricing", "x-default": "/pricing" },

@@ -16,6 +16,8 @@ export type Plan = {
   duration_days: number
   trial_days: number
   sms_feature: boolean
+  sms_monthly_quota: number
+  is_public: boolean
   features: string[]
 }
 

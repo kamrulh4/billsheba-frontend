@@ -1,6 +1,7 @@
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
+import { useQuery } from "@tanstack/react-query"
 import { Save, X } from "lucide-react"
 import { useForm } from "react-hook-form"
 import { z } from "zod/v3"
@@ -23,6 +24,7 @@ import {
   FormMessage,
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
+import { NativeSelect } from "@/components/ui/native-select"
 import {
   Select,
   SelectContent,
@@ -34,6 +36,7 @@ import {
   useCreateOrganization,
   useUpdateOrganization,
 } from "@/hooks/rq/use-organizations-query"
+import { plansOptions } from "@/hooks/rq/use-saas-query"
 import { useOrganizationsStore } from "@/stores/organizations-store"
 
 export const formSchema = z.object({
@@ -67,6 +70,7 @@ export function OrganizationsUpsertForm() {
     useUpdateOrganization()
 
   const { selectedOrganization } = useOrganizationsStore()
+  const plans = useQuery(plansOptions())
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -229,14 +233,36 @@ export function OrganizationsUpsertForm() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                      <Tx>Subscription ID</Tx>
+                      <Tx>Plan</Tx>
                     </FormLabel>
                     <FormControl>
-                      <Input
-                        type="number"
-                        placeholder="Enter subscription ID"
+                      <NativeSelect
                         {...field}
-                      />
+                        // the list arrives after the first render; keep the saved plan selected
+                        key={plans.data ? "ready" : "loading"}
+                        onChange={(e) => {
+                          field.onChange(e.target.value)
+                          const plan = plans.data?.find(
+                            (p) => String(p.id) === e.target.value,
+                          )
+                          // start from the new plan's customer limit; still editable below
+                          if (plan) {
+                            form.setValue("allowed_customer", plan.max_customers, {
+                              shouldDirty: true,
+                            })
+                          }
+                        }}
+                      >
+                        <option key="none" value="">
+                          No plan
+                        </option>
+                        {plans.data?.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.name} — ৳{Number(p.price).toLocaleString("en-US")}/mo ·{" "}
+                            {p.max_customers} customers
+                          </option>
+                        ))}
+                      </NativeSelect>
                     </FormControl>
                     <FormMessage />
                   </FormItem>

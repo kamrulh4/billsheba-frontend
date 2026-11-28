@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge"
 import { cn, generateAvatarUrl, getInitials } from "@/lib/utils"
 import { Organization } from "@/types/organizations"
 import { OrganizationsTableRowActions } from "./organizations-table-row-actions"
+import { PlanName } from "./plan-name"
 
 export const columns: ColumnDef<Organization>[] = [
   {
@@ -61,6 +62,11 @@ export const columns: ColumnDef<Organization>[] = [
         </div>
       )
     },
+  },
+  {
+    accessorKey: "subscription",
+    header: ({ column }) => <DataTableColumnHeader column={column} title="Plan" />,
+    cell: ({ row }) => <PlanName id={row.original.subscription} />,
   },
   {
     accessorKey: "customers",

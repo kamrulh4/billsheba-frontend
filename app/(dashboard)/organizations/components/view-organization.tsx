@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { useGetOrganizationList } from "@/hooks/rq/use-organizations-query"
+import { PlanName } from "./plan-name"
 
 export function ViewOrganization() {
   const { data: organization } = useGetOrganizationList()
@@ -173,7 +174,7 @@ export function ViewOrganization() {
                 <Tx>Subscription ID</Tx>
               </span>
               <p className="text-sm text-muted-foreground">
-                {selectedOrganization.subscription || "Not assigned"}
+                <PlanName id={selectedOrganization.subscription} />
               </p>
             </div>
 

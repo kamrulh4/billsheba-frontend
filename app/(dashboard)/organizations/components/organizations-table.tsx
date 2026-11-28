@@ -7,6 +7,7 @@ import { generateAvatarUrl } from "@/lib/utils"
 import { useOrganizationsStore } from "@/stores/organizations-store"
 import { columns } from "./columns"
 import { OrganizationsTableRowActions } from "./organizations-table-row-actions"
+import { PlanName } from "./plan-name"
 import { UpsertOrganizationsDialog } from "./upsert-organizations-dialog"
 import { ViewOrganization } from "./view-organization"
 import { ViewOrganizationsDialog } from "./view-organizations-dialog"
@@ -36,6 +37,11 @@ export function OrganizationsTable() {
               description: org.phone,
               avatar: generateAvatarUrl(org.name),
               uid: org.uid,
+              meta: (
+                <span className="text-xs">
+                  <PlanName id={org.subscription} />
+                </span>
+              ),
             }
           }}
           renderRowActions={(row) => <OrganizationsTableRowActions row={row} />}

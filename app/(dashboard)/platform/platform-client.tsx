@@ -23,6 +23,7 @@ import {
   useReviewSubscriptionPayment,
   useUpdateLead,
 } from "@/hooks/rq/use-saas-query"
+import { PlansCard } from "./plans-card"
 
 const taka = (v: string | number) => `৳${Number(v).toLocaleString("en-BD")}`
 
@@ -62,6 +63,8 @@ export function PlatformClient() {
           </Card>
         ))}
       </div>
+
+      <PlansCard />
 
       <Card>
         <CardHeader className="flex-row items-center justify-between">

@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { useOrganizationsStore } from "@/stores/organizations-store"
+import { PlanName } from "./plan-name"
 
 export function ViewOrganizationsContent() {
   const { selectedOrganization } = useOrganizationsStore()
@@ -171,7 +172,7 @@ export function ViewOrganizationsContent() {
                 <Tx>Subscription ID</Tx>
               </span>
               <p className="text-sm text-muted-foreground">
-                {selectedOrganization.subscription || "Not assigned"}
+                <PlanName id={selectedOrganization.subscription} />
               </p>
             </div>
 

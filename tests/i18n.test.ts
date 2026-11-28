@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { localizeDigits, tr } from "@/lib/i18n"
 import { messages } from "@/lib/i18n/messages"
 import { phrase } from "@/lib/i18n/phrase-book"
-import { plans, pricingFaqs, pricingFaqsBn } from "@/lib/plans"
+import { defaultPlanNumbers, planCard, pricingFaqs, pricingFaqsBn } from "@/lib/plans"
 import { alternateLocalePath, siteLinks } from "@/lib/site-links"
 
 describe("messages", () => {
@@ -48,10 +48,20 @@ describe("tr / digits / phrase book", () => {
 
 describe("marketing content", () => {
   it("Bangla plan text mirrors English structure", () => {
-    for (const plan of plans) {
-      expect(plan.bn.features.length, plan.name).toBe(plan.features.length)
+    for (const plan of defaultPlanNumbers) {
+      expect(planCard(plan, "bn").features.length, plan.name).toBe(
+        planCard(plan, "en").features.length,
+      )
     }
     expect(pricingFaqsBn.length).toBe(pricingFaqs.length)
+  })
+  it("pricing cards are written from the plan's numbers", () => {
+    const basic = { name: "Basic", price: 1200, customers: 1500, sms: 0, staff: 7 }
+    const card = planCard(basic, "en")
+    expect(card.customers).toBe("Up to 1,500 customers")
+    expect(card.features).toContain("7 staff accounts")
+    expect(card.features.join(" ")).not.toContain("SMS")
+    expect(planCard(basic, "bn").customers).toBe("১,৫০০ জন গ্রাহক পর্যন্ত")
   })
   it("language switch paths are symmetric", () => {
     for (const path of ["/", "/pricing"]) {

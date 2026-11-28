@@ -3,7 +3,7 @@
  * rich results (sitelinks, org panel, phone number) for the marketing pages.
  */
 
-import { plans } from "@/lib/plans"
+import type { PlanNumbers } from "@/lib/plans"
 import { absoluteUrl, contactInfo, siteConfig } from "@/lib/site-config"
 
 const ORGANIZATION_ID = absoluteUrl("/#organization")
@@ -140,7 +140,7 @@ export function faqSchema(faqs: { question: string; answer: string }[]) {
 }
 
 /** Product with one Offer per plan so pricing can appear as rich results. */
-export function pricingSchema() {
+export function pricingSchema(plans: PlanNumbers[]) {
   return {
     "@context": "https://schema.org",
     "@type": "Product",

@@ -1,79 +1,83 @@
+import { localizeDigits } from "@/lib/i18n"
+
 /**
- * Public pricing. Kept static so the page prerenders and search engines see the
- * prices; the backend's `seed_plans` command mirrors these values and enforces
- * the limits.
+ * Public pricing. Numbers (price and limits) come from the backend, where the platform owner edits
+ * them; the wording lives here. The numbers below are only shown if the backend cannot be reached.
  */
-export const plans = [
-  {
-    name: "Basic",
-    price: 1000,
-    blurb: "For growing local ISPs. 14-day free trial",
-    customers: "Up to 200 customers",
-    highlight: false,
-    features: [
-      "500 SMS per month",
-      "5 staff accounts",
-      "MikroTik auto disable / enable",
-      "Expense & profit reports",
-    ],
+export type PlanNumbers = {
+  name: string
+  price: number
+  customers: number
+  sms: number
+  staff: number
+}
+
+export const defaultPlanNumbers: PlanNumbers[] = [
+  { name: "Basic", price: 1000, customers: 200, sms: 500, staff: 5 },
+  { name: "Standard", price: 2000, customers: 500, sms: 1250, staff: 10 },
+  { name: "Premium", price: 3000, customers: 1000, sms: 2500, staff: 20 },
+]
+
+type Copy = { blurb: string; features: string[] }
+
+const planCopy: Record<string, { highlight?: boolean; en: Copy; bn: Copy }> = {
+  Basic: {
+    en: {
+      blurb: "For growing local ISPs. 14-day free trial",
+      features: ["MikroTik auto disable / enable", "Expense & profit reports"],
+    },
     bn: {
       blurb: "বর্ধনশীল স্থানীয় আইএসপির জন্য। ১৪ দিন ফ্রি ট্রায়াল",
-      customers: "২০০ জন গ্রাহক পর্যন্ত",
-      features: [
-        "মাসে ৫০০ এসএমএস",
-        "৫টি স্টাফ অ্যাকাউন্ট",
-        "মাইক্রোটিক অটো চালু/বন্ধ",
-        "খরচ ও মুনাফা রিপোর্ট",
-      ],
+      features: ["মাইক্রোটিক অটো চালু/বন্ধ", "খরচ ও মুনাফা রিপোর্ট"],
     },
   },
-  {
-    name: "Standard",
-    price: 2000,
-    blurb: "Most popular for busy ISPs",
-    customers: "Up to 500 customers",
+  Standard: {
     highlight: true,
-    features: [
-      "1,250 SMS per month",
-      "10 staff accounts",
-      "Customer portal with bKash / Nagad payment",
-      "Complaint & support tickets",
-    ],
+    en: {
+      blurb: "Most popular for busy ISPs",
+      features: [
+        "Customer portal with bKash / Nagad payment",
+        "Complaint & support tickets",
+      ],
+    },
     bn: {
       blurb: "ব্যস্ত আইএসপির সবচেয়ে জনপ্রিয় প্ল্যান",
-      customers: "৫০০ জন গ্রাহক পর্যন্ত",
-      features: [
-        "মাসে ১,২৫০ এসএমএস",
-        "১০টি স্টাফ অ্যাকাউন্ট",
-        "বিকাশ / নগদ পেমেন্টসহ কাস্টমার পোর্টাল",
-        "অভিযোগ ও সাপোর্ট টিকেট",
-      ],
+      features: ["বিকাশ / নগদ পেমেন্টসহ কাস্টমার পোর্টাল", "অভিযোগ ও সাপোর্ট টিকেট"],
     },
   },
-  {
-    name: "Premium",
-    price: 3000,
-    blurb: "Large networks and resellers",
-    customers: "Up to 1,000 customers",
-    highlight: false,
-    features: [
-      "2,500 SMS per month",
-      "20 staff accounts",
-      "Everything in Standard",
-      "Priority support",
-    ],
+  Premium: {
+    en: {
+      blurb: "Large networks and resellers",
+      features: ["Everything in Standard", "Priority support"],
+    },
     bn: {
       blurb: "বড় নেটওয়ার্ক ও রিসেলারদের জন্য",
-      customers: "১,০০০ জন গ্রাহক পর্যন্ত",
-      features: [
-        "মাসে ২,৫০০ এসএমএস",
-        "২০টি স্টাফ অ্যাকাউন্ট",
-        "স্ট্যান্ডার্ডের সব সুবিধা",
-        "অগ্রাধিকার সাপোর্ট",
-      ],
+      features: ["স্ট্যান্ডার্ডের সব সুবিধা", "অগ্রাধিকার সাপোর্ট"],
     },
   },
-] as const
+}
+
+/** One pricing card in the visitor's language. */
+export function planCard(plan: PlanNumbers, locale: "en" | "bn") {
+  const bn = locale === "bn"
+  const n = (value: number) => localizeDigits(value.toLocaleString("en-US"), locale)
+  const copy = planCopy[plan.name]
+  const text = copy?.[locale]
+  return {
+    name: plan.name,
+    price: plan.price,
+    highlight: Boolean(copy?.highlight),
+    blurb: text?.blurb ?? "",
+    customers: bn
+      ? `${n(plan.customers)} জন গ্রাহক পর্যন্ত`
+      : `Up to ${n(plan.customers)} customers`,
+    features: [
+      plan.sms > 0 && (bn ? `মাসে ${n(plan.sms)} এসএমএস` : `${n(plan.sms)} SMS per month`),
+      bn ? `${n(plan.staff)}টি স্টাফ অ্যাকাউন্ট` : `${n(plan.staff)} staff accounts`,
+      ...(text?.features ?? []),
+    ].filter((f): f is string => Boolean(f)),
+  }
+}
 
 export const pricingFaqsBn = [
   {
