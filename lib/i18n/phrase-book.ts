@@ -152,6 +152,8 @@ const bn: Record<string, string> = {
   Connection: "সংযোগ",
   "Import CSV": "CSV ইমপোর্ট",
   "Add Customer": "গ্রাহক যোগ করুন",
+  "Update Customer": "গ্রাহক আপডেট করুন",
+  "Create Customer": "গ্রাহক তৈরি করুন",
   "Search (name, username, phone)": "খুঁজুন (নাম, ইউজারনেম, ফোন)",
   "CSV columns: name, phone, username, password, package, area, address":
     "CSV কলাম: name, phone, username, password, package, area, address",

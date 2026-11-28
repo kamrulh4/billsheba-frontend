@@ -36,9 +36,17 @@ export type Package = {
   id: number
   uid: string
   name: string
+  mikrotik_profile?: string
   speed_mbps: number
   price: string
   description: string | null
+}
+
+/** What an edit did on the ISP's MikroTik (absent when the router had nothing to learn). */
+export type RouterSync = {
+  status: "updated" | "not_found"
+  changed: ("username" | "password" | "profile")[]
+  reconnect: "done" | "offline" | "failed" | null
 }
 
 export type CreateCustomer = {

@@ -6,9 +6,10 @@ import {
   useSuspenseQuery,
 } from "@tanstack/react-query"
 import { XiorError } from "xior"
+import { trNow } from "@/lib/i18n/current"
 import { toast } from "@/lib/toast"
 import { httpV1 } from "@/lib/xior"
-import { CreateCustomer, Customer, CustomerResponse } from "@/types/customers"
+import { CreateCustomer, Customer, CustomerResponse, RouterSync } from "@/types/customers"
 import { PaymentResponse } from "@/types/payments"
 
 export function getCustomerListOptions() {
@@ -57,7 +58,7 @@ function updateCustomerOptons() {
     mutationKey: ["customers", "update"],
     mutationFn: ({ payload, uid }: { payload: Partial<CreateCustomer>; uid: string }) => {
       return httpV1
-        .request<Customer>({
+        .request<Customer & { router?: RouterSync }>({
           method: "PUT",
           url: `/customers/${uid}`,
           data: payload,
@@ -65,8 +66,12 @@ function updateCustomerOptons() {
         .then((res) => res.data)
     },
 
-    onSuccess: (data, con) => {
-      toast.success("Customer updated successfully")
+    onSuccess: ({ router }) => {
+      if (!router) toast.success("Customer updated successfully")
+      else if (router.status === "not_found") toast.warning(trNow("router.notFound"))
+      else if (router.reconnect === "failed")
+        toast.warning(trNow("router.reconnectFailed"))
+      else toast.success(trNow("router.updated"))
     },
 
     onSettled: (_data, _error, _variables, _onMutateResult, context) => {

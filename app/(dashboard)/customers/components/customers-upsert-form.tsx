@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Save, X } from "lucide-react"
+import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 import { Tx } from "@/components/tx"
@@ -40,8 +41,29 @@ import {
 import { Textarea } from "@/components/ui/textarea"
 import { useCreateCustomer, useUpdateCustomer } from "@/hooks/rq/use-customers-query"
 import { useGetPackageList } from "@/hooks/rq/use-packages-query"
+import { useMyOrganization } from "@/hooks/rq/use-saas-query"
 import { useCustomersStore } from "@/stores/customers-store"
+import type { CreateCustomer } from "@/types/customers"
 import { connectionType } from "../data/data"
+import { type RouterChange, RouterSyncDialog } from "./router-sync-dialog"
+
+/** Login rules apply to new values only: users imported from a router may not meet them. */
+export const formSchemaFor = (stored: { username?: string; password?: string }) =>
+  formSchema
+    .extend({ username: z.string(), password: z.string() })
+    .superRefine((values, ctx) => {
+      for (const key of ["username", "password"] as const) {
+        if (stored[key] !== undefined && values[key] === stored[key]) continue
+        const result = formSchema.shape[key].safeParse(values[key])
+        if (!result.success) {
+          ctx.addIssue({
+            code: "custom",
+            path: [key],
+            message: result.error.issues[0].message,
+          })
+        }
+      }
+    })
 
 export const formSchema = z.object({
   name: z.string({ error: "Name is required" }).min(1, "Name is required").max(255),
@@ -93,8 +115,25 @@ export function CustomersUpsertForm() {
 
   const packages = packageData?.results || []
 
+  const { data: organization } = useMyOrganization()
+  const editing = customerMutationType === "edit"
+  // an edit waiting for the operator to agree to what it changes on the router
+  const [pending, setPending] = useState<{
+    payload: CreateCustomer
+    changes: RouterChange[]
+  } | null>(null)
+
   const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
+    resolver: zodResolver(
+      formSchemaFor(
+        editing
+          ? {
+              username: selectedCustomer?.username,
+              password: selectedCustomer?.password,
+            }
+          : {},
+      ),
+    ),
     defaultValues: {
       name: selectedCustomer.name,
       phone: selectedCustomer?.phone,
@@ -116,20 +155,50 @@ export function CustomersUpsertForm() {
     },
   })
 
+  function update(payload: CreateCustomer) {
+    triggerUpdateCustomer(
+      { payload, uid: selectedCustomer.uid },
+      {
+        onSuccess: () => setIsUpsertCustomerDialogOpen(false),
+        onError: () => setPending(null), // back to the form, where it can be corrected
+      },
+    )
+  }
+
+  /** The same three things the backend pushes to the router. */
+  function routerChanges(values: z.infer<typeof formSchema>): RouterChange[] {
+    const stored = selectedCustomer
+    if (!organization?.router_configured || !stored?.username) return []
+    const changes: RouterChange[] = []
+    if (values.username !== stored.username) {
+      changes.push({ field: "username", from: stored.username, to: values.username })
+    }
+    if (values.password && values.password !== stored.password) {
+      changes.push({ field: "password", from: "" })
+    }
+    const next = packages.find((p) => String(p.id) === values.package_id)
+    const profile = (p?: { name: string; mikrotik_profile?: string }) =>
+      p?.mikrotik_profile || p?.name
+    if (next && profile(next) !== profile(stored.package)) {
+      changes.push({
+        field: "profile",
+        from: profile(stored.package) ?? "",
+        to: profile(next),
+      })
+    }
+    return changes
+  }
+
   async function onSubmit(values: z.infer<typeof formSchema>) {
     const payload = {
       ...values,
       package_id: values.package_id ? +values.package_id : undefined,
     }
 
-    if (customerMutationType === "edit") {
-      triggerUpdateCustomer(
-        { payload, uid: selectedCustomer.uid },
-        {
-          onSuccess: () => setIsUpsertCustomerDialogOpen(false),
-        },
-      )
-
+    if (editing) {
+      const changes = routerChanges(values)
+      if (changes.length) setPending({ payload, changes })
+      else update(payload)
       return
     }
 
@@ -452,10 +521,20 @@ export function CustomersUpsertForm() {
             disabled={isCreateCustomerPending || isUpdateCustomerPending}
           >
             <Save />
-            {customerMutationType === "edit" ? "Update Customer" : "Create Customer"}
+            <Tx>{editing ? "Update Customer" : "Create Customer"}</Tx>
           </Button>
         </div>
       </form>
+      {pending && (
+        <RouterSyncDialog
+          name={selectedCustomer.name}
+          changes={pending.changes}
+          active={pending.payload.is_active !== false}
+          loading={isUpdateCustomerPending}
+          onConfirm={() => update(pending.payload)}
+          onClose={() => setPending(null)}
+        />
+      )}
     </Form>
   )
 }
