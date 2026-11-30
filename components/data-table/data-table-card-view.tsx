@@ -1,9 +1,10 @@
 "use client"
 
 import { type Row, type Table } from "@tanstack/react-table"
+import { Phone } from "lucide-react"
 import * as React from "react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { cn } from "@/lib/utils"
+import { cn, telHref } from "@/lib/utils"
 
 export type CardItem = {
   uid: string
@@ -12,6 +13,8 @@ export type CardItem = {
   avatar?: string
   /** Small status dot on the avatar (e.g. online/offline). */
   dot?: { className: string; label: string }
+  /** Number behind the call button; no button when it is not dialable. */
+  phone?: string
   /** Extra line under the description (badges, chips). */
   meta?: React.ReactNode
   /** Right-aligned block before the actions (amount, status). */
@@ -75,6 +78,7 @@ export function DataTableCardView<TData>({
       {list.map(({ item, row }, index) => {
         const showGroup =
           item.group && item.group.key !== list[index - 1]?.item.group?.key
+        const tel = telHref(item.phone)
         return (
           <React.Fragment key={item.uid}>
             {showGroup && item.group && (
@@ -87,7 +91,7 @@ export function DataTableCardView<TData>({
             )}
             <div
               className={cn(
-                "flex items-center gap-3 rounded-2xl border bg-card p-3",
+                "flex items-center gap-2.5 rounded-2xl border bg-card py-3 pr-1.5 pl-3",
                 onItemClick && "cursor-pointer transition-colors active:bg-muted/60",
               )}
               onClick={() => onItemClick?.(item, row)}
@@ -125,7 +129,17 @@ export function DataTableCardView<TData>({
               {item.trailing && (
                 <div className="shrink-0 text-right">{item.trailing}</div>
               )}
-              <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
+              {tel && (
+                <a
+                  href={tel}
+                  aria-label={`Call ${item.title}`}
+                  className="flex size-8 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 active:bg-emerald-500/25 dark:text-emerald-400"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <Phone className="size-4" />
+                </a>
+              )}
+              <div className="-ml-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>
                 {row && renderRowActions
                   ? renderRowActions(row)
                   : renderItemActions

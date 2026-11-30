@@ -76,6 +76,7 @@ export function PaymentsTable() {
                   .join(" · "),
                 avatar: generateAvatarUrl(p.customer.username || p.customer.name),
                 uid: p.uid,
+                phone: p.customer.phone,
                 group: {
                   key: dayKey(p),
                   label: dayLabel(p),

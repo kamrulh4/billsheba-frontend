@@ -99,3 +99,9 @@ export function formatUptime(uptime: string): string {
   // Limit to 3 most significant parts for better readability
   return formattedParts.slice(0, 3).join(" ") || "0s"
 }
+
+/** `tel:` link that opens the phone's dialer, or nothing when the value is not a phone number. */
+export function telHref(phone?: string | null) {
+  const number = phone?.replace(/[^\d+]/g, "") ?? ""
+  return number.replace(/\D/g, "").length >= 6 ? `tel:${number}` : undefined
+}

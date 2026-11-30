@@ -120,6 +120,7 @@ export function CustomersTable() {
               ),
               avatar: generateAvatarUrl(customer.username || customer.name),
               uid: customer.uid,
+              phone: customer.phone,
               dot: presenceDot(customer.presence, !!organization?.router_configured),
             }
           }}
