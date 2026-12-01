@@ -1,6 +1,6 @@
 "use client"
 
-import { Suspense } from "react"
+import { Suspense, useEffect } from "react"
 import { DataTableCardView } from "@/components/data-table/data-table-card-view"
 import { useDataTable } from "@/components/data-table/use-data-table"
 import { Tx } from "@/components/tx"
@@ -11,6 +11,7 @@ import { cn, generateAvatarUrl } from "@/lib/utils"
 import { usePaymentsStore } from "@/stores/payments-store"
 import type { Payment } from "@/types/payments"
 import { collectorName } from "../data/collector"
+import { months } from "../data/data"
 import { columns } from "./columns"
 import { PaymentsMobileToolbar } from "./payments-mobile-toolbar"
 import { PaymentsTableRowActions } from "./payments-table-row-actions"
@@ -21,14 +22,32 @@ import { ViewPaymentsDialog } from "./view-payments-dialog"
 export function PaymentsTable() {
   const { data: paymentsData, isLoading } = useGetPaymentList()
   const hydrated = useHydrated()
-  const { setIsViewPaymentDialogOpen, setSelectedPayment } = usePaymentsStore()
+  const {
+    setIsViewPaymentDialogOpen,
+    setSelectedPayment,
+    paymentFilters,
+    setPaymentFilters,
+  } = usePaymentsStore()
+  const asked = paymentFilters.month.split(",")
 
   const { table, render } = useDataTable({
     columns,
     // the server has no payments, so neither may the first client render
     data: hydrated ? paymentsData?.results! : undefined!,
     loading: isLoading || !hydrated,
+    // every month asked for means "All", which the filter shows as nothing ticked
+    initialFilters:
+      asked.length < months.length ? [{ id: "billing_month", value: asked }] : [],
   })
+
+  // the month filter also decides what is fetched
+  const ticked = table.getColumn("billing_month")?.getFilterValue() as
+    | string[]
+    | undefined
+  const month = (ticked?.length ? ticked : months.map((m) => m.value)).join(",")
+  useEffect(() => {
+    if (month !== paymentFilters.month) setPaymentFilters({ ...paymentFilters, month })
+  }, [month, paymentFilters, setPaymentFilters])
 
   const shown = table.getFilteredRowModel().rows.map((r) => r.original)
   const paidRows = shown.filter((x) => x.paid)

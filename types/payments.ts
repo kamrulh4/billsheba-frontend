@@ -49,4 +49,6 @@ export type EntryBy = {
 
 export type PaymentFilters = {
   year: string
+  /** Billing months asked from the server, comma separated: "NOVEMBER,DECEMBER". */
+  month: string
 }

@@ -89,6 +89,8 @@ export const columns: ColumnDef<Payment>[] = [
   {
     accessorKey: "billing_month",
     meta: { label: "Bill Amount (BDT)" },
+    // the month filter: any of the ticked months (the default text match only copes with one)
+    filterFn: (row, id, value) => value.includes(row.getValue(id)),
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title="Bill Amount (BDT)" />
     ),

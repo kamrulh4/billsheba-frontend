@@ -35,6 +35,8 @@ interface DataTableProps<TData, TValue> {
   pagination?: boolean
   /** Columns hidden to begin with, e.g. ones that only exist to be filtered on. */
   initialVisibility?: VisibilityState
+  /** Filters already applied on the first render. */
+  initialFilters?: ColumnFiltersState
 }
 
 const emptyArray = [] as any[]
@@ -45,12 +47,14 @@ export function useDataTable<TData, TValue>({
   loading,
   pagination = true,
   initialVisibility = {},
+  initialFilters = [],
 }: DataTableProps<TData, TValue>) {
   const { p } = useT()
   const [rowSelection, setRowSelection] = React.useState({})
   const [columnVisibility, setColumnVisibility] =
     React.useState<VisibilityState>(initialVisibility)
-  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([])
+  const [columnFilters, setColumnFilters] =
+    React.useState<ColumnFiltersState>(initialFilters)
   const [sorting, setSorting] = React.useState<SortingState>([])
 
   // The library resets the page number while rendering when rows change. Before this component has

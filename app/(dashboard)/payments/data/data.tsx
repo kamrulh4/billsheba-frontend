@@ -82,6 +82,8 @@ export const months = [
   { value: "DECEMBER", label: "December", icon: CalendarIcon },
 ]
 
+export const currentMonth = () => months[new Date().getMonth()].value
+
 export const years = (() => {
   const current = new Date().getFullYear()
 

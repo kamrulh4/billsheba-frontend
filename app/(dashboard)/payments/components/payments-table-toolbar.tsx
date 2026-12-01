@@ -14,7 +14,7 @@ import { useT } from "@/providers/locale-provider"
 import { usePaymentsStore } from "@/stores/payments-store"
 import type { Payment } from "@/types/payments"
 import { collectorName } from "../data/collector"
-import { months, paymentMethods } from "../data/data"
+import { currentMonth, months, paymentMethods } from "../data/data"
 import { downloadPaymentsCsv } from "../data/export-csv"
 import { PaymentsYearSelect } from "./payments-year-select"
 
@@ -34,9 +34,6 @@ export function PaymentsTableToolbar({ table }: { table: Table<Payment> }) {
     }
     return [...seen].map(([value, label]) => ({ value, label }))
   }, [coreRows])
-
-  const currentMonth = months[new Date().getMonth()].value
-  const currentMonthArray = React.useMemo(() => [currentMonth], [currentMonth])
 
   // tab counts follow every other filter (month, collector, search), not the status itself
   const status = table.getColumn("paid")
@@ -145,13 +142,15 @@ export function PaymentsTableToolbar({ table }: { table: Table<Payment> }) {
             column={table.getColumn("billing_month")}
             title="Month"
             options={months}
-            defaultValues={currentMonthArray}
           />
           <PaymentsYearSelect />
           {isFiltered && (
             <Button
               variant="ghost"
-              onClick={() => table.resetColumnFilters()}
+              onClick={() => {
+                table.resetColumnFilters()
+                table.getColumn("billing_month")?.setFilterValue([currentMonth()])
+              }}
               className="h-9 px-2 text-muted-foreground"
             >
               <X />

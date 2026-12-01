@@ -19,7 +19,8 @@ export function getPaymentListOptions(filters: PaymentFilters) {
           url: "/payments",
           params: {
             page: 1,
-            page_size: 10_000,
+            // all of the chosen months in one go (a year of a large ISP is more than 10,000 bills)
+            page_size: 100_000,
             ...filters,
           },
         })

@@ -1,5 +1,5 @@
 import { createStore } from "stan-js"
-
+import { currentMonth } from "@/app/(dashboard)/payments/data/data"
 import { Payment } from "@/types/payments"
 
 export const { useStore: usePaymentsStore, reset: resetPaymentsStore } = createStore({
@@ -9,5 +9,6 @@ export const { useStore: usePaymentsStore, reset: resetPaymentsStore } = createS
   selectedPayment: {} as Payment,
   paymentFilters: {
     year: new Date().getFullYear().toString(),
+    month: currentMonth() as string,
   },
 })

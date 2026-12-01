@@ -18,7 +18,7 @@ export function PaymentsYearSelect() {
   return (
     <Select
       value={paymentFilters.year}
-      onValueChange={(value) => setPaymentFilters({ year: value })}
+      onValueChange={(year) => setPaymentFilters({ ...paymentFilters, year })}
     >
       <SelectTrigger className="w-[100px]" size="sm">
         <SelectValue placeholder="Year" />

@@ -21,7 +21,7 @@ import { useT } from "@/providers/locale-provider"
 import { usePaymentsStore } from "@/stores/payments-store"
 import type { Payment } from "@/types/payments"
 import { collectorName } from "../data/collector"
-import { months, paymentMethods } from "../data/data"
+import { currentMonth, months, paymentMethods } from "../data/data"
 import { downloadPaymentsCsv } from "../data/export-csv"
 import { PaymentsYearSelect } from "./payments-year-select"
 
@@ -105,7 +105,10 @@ export function PaymentsMobileToolbar({ table }: { table: Table<Payment> }) {
       <FilterSheet
         open={sheet}
         onOpenChange={setSheet}
-        onReset={() => resetFilters(table, ["customer", "paid"])}
+        onReset={() => {
+          resetFilters(table, ["customer", "paid"])
+          table.getColumn("billing_month")?.setFilterValue([currentMonth()])
+        }}
         resultCount={table.getFilteredRowModel().rows.length}
       >
         <ChipFilter
