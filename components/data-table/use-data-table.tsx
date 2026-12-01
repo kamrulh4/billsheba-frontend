@@ -57,13 +57,10 @@ export function useDataTable<TData, TValue>({
     React.useState<ColumnFiltersState>(initialFilters)
   const [sorting, setSorting] = React.useState<SortingState>([])
 
-  // The library resets the page number while rendering when rows change. Before this component has
-  // mounted that is an illegal state update, so it is only switched on afterwards.
-  const [mounted, setMounted] = React.useState(false)
-  React.useEffect(() => setMounted(true), [])
-
   const table = useReactTable({
-    autoResetPageIndex: mounted,
+    // Lists refresh on their own (online status, sessions), and the reader must stay on their page.
+    // The page goes back to the first one below, only when the reader filters or sorts.
+    autoResetPageIndex: false,
     data: data || emptyArray,
     columns,
     state: {
@@ -87,6 +84,19 @@ export function useDataTable<TData, TValue>({
     getFacetedRowModel: getFacetedRowModel(),
     getFacetedUniqueValues: getFacetedUniqueValues(),
   })
+
+  React.useEffect(() => {
+    table.setPageIndex(0)
+  }, [columnFilters, sorting, table])
+
+  // rows can disappear from under the last page (someone came online, a bill was deleted)
+  const { pageIndex } = table.getState().pagination
+  const pageCount = table.getPageCount()
+  React.useEffect(() => {
+    // an updater, so a filter's jump to the first page (queued just above) is not overwritten
+    if (pageCount > 0 && pageIndex >= pageCount)
+      table.setPageIndex((current) => Math.min(current, pageCount - 1))
+  }, [pageIndex, pageCount, table])
 
   if (loading) {
     return {
