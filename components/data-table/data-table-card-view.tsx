@@ -36,6 +36,8 @@ type Props<TData> = {
   renderItemActions?: (item: CardItem) => React.ReactNode
   onItemClick?: (item: CardItem, row?: Row<TData>) => void
   loading?: boolean
+  /** Draw only the first so many rows (all of them when left out). */
+  limit?: number
 }
 
 export function DataTableCardView<TData>({
@@ -46,13 +48,15 @@ export function DataTableCardView<TData>({
   renderItemActions,
   onItemClick,
   loading,
+  limit,
 }: Props<TData>) {
   const list: ItemWithRow<TData>[] = React.useMemo(() => {
     if (table && mapRow) {
-      return table.getFilteredRowModel().rows.map((row) => ({ item: mapRow(row), row }))
+      const rows = table.getFilteredRowModel().rows.slice(0, limit)
+      return rows.map((row) => ({ item: mapRow(row), row }))
     }
     return (items || []).map((it) => ({ item: it }))
-  }, [items, table, mapRow])
+  }, [items, table, mapRow, limit])
 
   if (loading) {
     return (

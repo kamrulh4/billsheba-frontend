@@ -46,3 +46,25 @@ export function usePresence(enabled = true) {
     staleTime: 15_000,
   })
 }
+
+export type LastSeenResponse = {
+  configured: boolean
+  /** {username: when they last dropped off (router's clock, null = never)}; null when unreadable */
+  users: Record<string, { at: string | null; reason: string }> | null
+  stale: boolean
+}
+
+/** When each PPPoE user was last connected. One router read, refreshed every minute. */
+export function useLastSeen(enabled = true) {
+  return useQuery({
+    queryKey: ["last-seen"],
+    enabled,
+    queryFn: () =>
+      httpV1
+        .request<LastSeenResponse>({ method: "GET", url: "/organizations/me/last-seen" })
+        .then((res) => res.data),
+    refetchInterval: 60_000,
+    refetchIntervalInBackground: false,
+    staleTime: 30_000,
+  })
+}

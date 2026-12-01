@@ -28,6 +28,7 @@ import {
   useTestRouter,
   useUpdateMyOrganization,
 } from "@/hooks/rq/use-saas-query"
+import { useCan } from "@/lib/permissions"
 import { DEFAULT_TEMPLATES, MAX_TEMPLATE_SEGMENTS, sampleMessage } from "@/lib/sms"
 import { toast } from "@/lib/toast"
 import { useT } from "@/providers/locale-provider"
@@ -68,6 +69,8 @@ export function SettingsContent() {
   const save = useUpdateMyOrganization()
   const testRouter = useTestRouter()
   const testBkash = useTestBkash()
+  const { kind } = useCan()
+  const admin = ["ADMIN", "OWNER", "SUPER_ADMIN"].includes(kind)
   const [draft, setDraft] = useState<Draft>({})
   const requested = useSearchParams().get("tab") ?? ""
   const tab = TABS.includes(requested) ? requested : "profile"
@@ -189,6 +192,27 @@ export function SettingsContent() {
               <Field label={t("settings.suspendAfter")} hint={t("settings.suspendHint")}>
                 {text("due_day", { type: "number", min: 1, max: 28 })}
               </Field>
+              <label className="flex items-start gap-3 rounded-lg border p-3 text-sm sm:col-span-2">
+                <input
+                  type="checkbox"
+                  className="mt-0.5 size-4"
+                  disabled={!admin}
+                  checked={draft.auto_suspend_enabled ?? true}
+                  onChange={(e) => set("auto_suspend_enabled", e.target.checked)}
+                />
+                <span>
+                  {t("settings.autoSuspend")}
+                  <span className="block text-muted-foreground text-xs">
+                    {t(admin ? "settings.autoSuspendHint" : "settings.autoSuspendOwner")}
+                  </span>
+                  {/* turning it back on can disconnect many people at the next run */}
+                  {draft.auto_suspend_enabled && org.auto_suspend_enabled === false && (
+                    <span className="mt-1 block text-amber-600 text-xs">
+                      {t("settings.autoSuspendWarn")}
+                    </span>
+                  )}
+                </span>
+              </label>
               <div className="sm:col-span-2">
                 <Button
                   loading={save.isPending}
@@ -200,6 +224,7 @@ export function SettingsContent() {
                     "address",
                     "billing_cycle",
                     "due_day",
+                    "auto_suspend_enabled",
                   ])}
                 >
                   {t("settings.saveProfile")}

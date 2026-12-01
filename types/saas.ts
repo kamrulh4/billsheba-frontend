@@ -102,6 +102,8 @@ export type OrganizationSettings = {
   nagad_number: string
   rocket_number: string
   due_day: number
+  /** The daily job disconnects customers who have not paid. */
+  auto_suspend_enabled: boolean
   portal_otp_required: boolean
   sms_feature: boolean
   bill_sms_template: string

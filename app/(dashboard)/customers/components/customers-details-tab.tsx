@@ -1,5 +1,9 @@
 import { Tx } from "@/components/tx"
 import { Badge } from "@/components/ui/badge"
+import { useMyOrganization } from "@/hooks/rq/use-saas-query"
+import { useLastSeen, usePresence } from "@/hooks/rq/use-sessions-query"
+import { formatLastSeen } from "@/lib/last-seen"
+import { useT } from "@/providers/locale-provider"
 import { useCustomersStore } from "@/stores/customers-store"
 
 export function CustomersDetailsTab() {
@@ -69,6 +73,47 @@ export function CustomersDetailsTab() {
         </span>
         <Badge>{selectedCustomer.connection_type}</Badge>
       </div>
+      <LastOnline />
+    </div>
+  )
+}
+
+/** Only a PPPoE customer on a connected router can be asked about. */
+function LastOnline() {
+  const { selectedCustomer } = useCustomersStore()
+  const { t, locale } = useT()
+  const { data: organization } = useMyOrganization()
+  const asked =
+    !!organization?.router_configured &&
+    selectedCustomer.connection_type === "PPPoE" &&
+    !!selectedCustomer.username
+  const presence = usePresence(asked)
+  const lastSeen = useLastSeen(asked)
+  if (!asked) return null
+
+  const { username } = selectedCustomer
+  const online = presence.data?.online
+  const at = lastSeen.data?.users?.[username]?.at
+  const when = at ? formatLastSeen(at, locale) : null
+
+  return (
+    <div>
+      <span className="font-medium">{t("sessions.lastOnline")}:</span>
+      <p>
+        {presence.isLoading || lastSeen.isLoading ? (
+          t("common.loading")
+        ) : online && username in online ? (
+          <span className="text-emerald-600 dark:text-emerald-400">
+            {t("sessions.onlineNow")}
+          </span>
+        ) : when ? (
+          `${when.ago} (${when.exact})`
+        ) : lastSeen.data?.users ? (
+          t("sessions.never")
+        ) : (
+          t("sessions.unreachable")
+        )}
+      </p>
     </div>
   )
 }

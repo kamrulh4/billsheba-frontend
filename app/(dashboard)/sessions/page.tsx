@@ -1,5 +1,5 @@
 import { Metadata } from "next"
-import { SessionsTable } from "./components/sessions-table"
+import { SessionsView } from "./components/sessions-view"
 
 export const metadata: Metadata = {
   title: "Active Sessions",
@@ -7,5 +7,5 @@ export const metadata: Metadata = {
 }
 
 export default async function SessionsPage() {
-  return <SessionsTable />
+  return <SessionsView />
 }
