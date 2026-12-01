@@ -139,7 +139,7 @@ export function DataTableCardView<TData>({
                   <Phone className="size-4" />
                 </a>
               )}
-              <div className="-ml-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>
+              <div className="-ml-0.5 shrink-0" onClick={(e) => e.stopPropagation()}>
                 {row && renderRowActions
                   ? renderRowActions(row)
                   : renderItemActions
