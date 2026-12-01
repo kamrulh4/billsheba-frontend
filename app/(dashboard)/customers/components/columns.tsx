@@ -7,6 +7,7 @@ import { DataTableColumnHeader } from "@/components/data-table/data-table-column
 import { Tx } from "@/components/tx"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
+import { formatLastSeen } from "@/lib/last-seen"
 import { cn, generateAvatarUrl, getInitials } from "@/lib/utils"
 import { useT } from "@/providers/locale-provider"
 import { Customer } from "@/types/customers"
@@ -33,6 +34,18 @@ function PresenceDot({ state }: { state?: Customer["presence"] }) {
         style,
       )}
     />
+  )
+}
+
+/** "· 2 hours ago · 3:20 pm" after the username of someone who is offline. */
+function OfflineSince({ at }: { at?: string | null }) {
+  const { locale } = useT()
+  if (!at) return null
+  return (
+    <span className="text-red-600 dark:text-red-400">
+      {" · "}
+      {formatLastSeen(at, locale).short}
+    </span>
   )
 }
 
@@ -99,6 +112,7 @@ export const columns: ColumnDef<Customer>[] = [
             <div className="max-w-[500px] truncate font-medium">{row.original.name}</div>
             <div className="max-w-[500px] truncate text-xs text-slate-500">
               {row.original.username}
+              <OfflineSince at={row.original.last_seen} />
             </div>
           </div>
         </div>

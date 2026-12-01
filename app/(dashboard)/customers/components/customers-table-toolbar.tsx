@@ -27,10 +27,12 @@ export function CustomersTableToolbar<TData>({ table }: DataTableToolbarProps<TD
   const fileInput = useRef<HTMLInputElement>(null)
   const importCustomers = useImportCustomers()
   const { data: organization } = useMyOrganization()
-  const { p, num } = useT()
+  const { p, num, t } = useT()
   const { manage } = useCan()
 
-  const rows = table.getCoreRowModel().rows
+  const total = table.getCoreRowModel().rows.length
+  // counts follow the search box and the filters
+  const rows = table.getFilteredRowModel().rows
   const active = rows.filter((r) => (r.original as Customer).is_active).length
 
   return (
@@ -41,7 +43,16 @@ export function CustomersTableToolbar<TData>({ table }: DataTableToolbarProps<TD
             <Tx>Customers</Tx>
           </h1>
           <p className="text-muted-foreground text-sm">
-            {num(rows.length)} <Tx>customers</Tx> · {num(active)} <Tx>active</Tx>
+            {rows.length === total ? (
+              <>
+                {num(total)} <Tx>customers</Tx>
+              </>
+            ) : (
+              <span className="font-medium text-foreground">
+                {t("customers.found", { n: num(rows.length), total: num(total) })}
+              </span>
+            )}{" "}
+            · {num(active)} <Tx>active</Tx>
           </p>
         </div>
 

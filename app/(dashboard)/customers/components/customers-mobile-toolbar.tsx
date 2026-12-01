@@ -18,6 +18,7 @@ import { Tx } from "@/components/tx"
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu"
 import { useSession } from "@/hooks/rq/use-auth-query"
 import { useImportCustomers, useMyOrganization } from "@/hooks/rq/use-saas-query"
+import { useT } from "@/providers/locale-provider"
 import { useCustomersStore } from "@/stores/customers-store"
 import type { Customer } from "@/types/customers"
 import { connectionType, customerStatus, presenceOptions } from "../data/data"
@@ -38,7 +39,19 @@ export function CustomersMobileToolbar({ table }: { table: Table<Customer> }) {
   const canManage = MANAGERS.includes(session?.kind ?? "")
   const routerOn = !!organization?.router_configured
 
-  const rows = table.getCoreRowModel().rows
+  const total = table.getCoreRowModel().rows.length
+  const found = table.getFilteredRowModel().rows.length
+  const { t, num } = useT()
+  // tab counts follow the search and the other filters, though not the tabs' own two
+  const others = table
+    .getState()
+    .columnFilters.filter((f) => f.id !== "presence" && f.id !== "is_active")
+  const rows = table.getCoreRowModel().rows.filter((row) =>
+    others.every((f) => {
+      const matches = table.getColumn(f.id)?.getFilterFn()
+      return matches ? matches(row, f.id, f.value, () => {}) : true
+    }),
+  )
   const count = (fn: (c: Customer) => boolean) =>
     rows.filter((r) => fn(r.original)).length
   const filters = table.getState().columnFilters
@@ -114,6 +127,11 @@ export function CustomersMobileToolbar({ table }: { table: Table<Customer> }) {
       </div>
 
       <QuickTabs tabs={tabs} value={tab} onChange={pick} />
+      {found !== total && (
+        <p className="px-1 font-medium text-xs">
+          {t("customers.found", { n: num(found), total: num(total) })}
+        </p>
+      )}
 
       <input
         ref={fileInput}

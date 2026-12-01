@@ -8,6 +8,14 @@ describe("formatLastSeen", () => {
     expect(formatLastSeen("2026-12-01T15:20:00", "en", now).ago).toBe("2 hours ago")
     expect(formatLastSeen("2026-11-28T09:05:00", "en", now).ago).toBe("3 days ago")
   })
+  it("adds the time for today and the date for older days", () => {
+    expect(formatLastSeen("2026-12-01T15:20:00", "en", now).short).toBe(
+      "2 hours ago · 3:20 pm",
+    )
+    expect(formatLastSeen("2026-11-05T09:56:00", "en", now).short).toBe(
+      "26 days ago · 5 Nov",
+    )
+  })
   it("never points to the future", () => {
     expect(formatLastSeen("2026-12-01T18:03:00", "en", now).ago).toBe("0 minutes ago")
   })

@@ -15,11 +15,22 @@ export function formatLastSeen(at: string, locale: Locale, now = Date.now()) {
   // a router clock running a little ahead must not read as "in 3 minutes"
   const seconds = Math.max(0, (now - date.getTime()) / 1000)
   const [unit, size] = STEPS.find(([, size]) => seconds >= size) ?? STEPS[4]
+  const ago = new Intl.RelativeTimeFormat(tag, { numeric: "always" }).format(
+    -Math.floor(seconds / size),
+    unit,
+  )
+  // for a list row: the clock time for today, otherwise the day it dropped
+  const today = date.toDateString() === new Date(now).toDateString()
+  const stamp = today
+    ? date.toLocaleTimeString(tag, { hour: "numeric", minute: "2-digit", hour12: true })
+    : date.toLocaleDateString(tag, {
+        day: "numeric",
+        month: "short",
+        year: date.getFullYear() === new Date(now).getFullYear() ? undefined : "numeric",
+      })
   return {
-    ago: new Intl.RelativeTimeFormat(tag, { numeric: "always" }).format(
-      -Math.floor(seconds / size),
-      unit,
-    ),
+    ago,
+    short: `${ago} · ${stamp}`,
     exact: date.toLocaleString(tag, {
       day: "numeric",
       month: "short",

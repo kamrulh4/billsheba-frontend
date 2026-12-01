@@ -6,9 +6,11 @@ import { useDataTable } from "@/components/data-table/use-data-table"
 import { Badge } from "@/components/ui/badge"
 import { useGetCustomerList } from "@/hooks/rq/use-customers-query"
 import { useMyOrganization } from "@/hooks/rq/use-saas-query"
-import { usePresence } from "@/hooks/rq/use-sessions-query"
+import { useLastSeen, usePresence } from "@/hooks/rq/use-sessions-query"
 import { useHydrated } from "@/hooks/use-hydrated"
+import { formatLastSeen } from "@/lib/last-seen"
 import { generateAvatarUrl } from "@/lib/utils"
+import { useT } from "@/providers/locale-provider"
 import { useCustomersStore } from "@/stores/customers-store"
 import type { Customer } from "@/types/customers"
 import { columns as allColumns } from "./columns"
@@ -27,6 +29,9 @@ export function CustomersTable() {
   const { data: presence } = usePresence(!!organization?.router_configured)
 
   const routerOn = !!organization?.router_configured
+  // arrives after the list and never holds it up: one cached router read for everyone
+  const { data: lastSeen } = useLastSeen(routerOn)
+  const { locale } = useT()
 
   // Add the live online/offline state to each row. Only PPPoE customers can be judged from the router's
   // PPPoE sessions; the rest stay "unknown", as does everyone while the router cannot be read.
@@ -34,18 +39,23 @@ export function CustomersTable() {
     const list = customersData?.results
     if (!list) return list
     const online = presence?.online
-    return list.map((c) => ({
-      ...c,
+    return list.map((c) => {
       // no router, no dot at all
-      presence: !routerOn
+      const state: Customer["presence"] = !routerOn
         ? undefined
         : !online || c.connection_type !== "PPPoE"
           ? "unknown"
           : c.username in online
             ? "online"
-            : "offline",
-    }))
-  }, [customersData?.results, presence?.online, routerOn])
+            : "offline"
+      return {
+        ...c,
+        presence: state,
+        last_seen:
+          state === "offline" ? (lastSeen?.users?.[c.username]?.at ?? null) : null,
+      }
+    })
+  }, [customersData?.results, presence?.online, lastSeen?.users, routerOn])
 
   // The expiry date only means something when each customer has their own paid period (30/60/90-day
   // cycles). With a calendar-month cycle the server ignores it, so the column would be a column of dashes.
@@ -111,6 +121,11 @@ export function CustomersTable() {
                         ? "Active"
                         : "Inactive"}
                   </Badge>
+                  {customer.last_seen && (
+                    <span className="text-red-600 text-xs dark:text-red-400">
+                      {formatLastSeen(customer.last_seen, locale).short}
+                    </span>
+                  )}
                   {dayBased && customer.subscription_end_date && (
                     <span className="text-xs text-muted-foreground">
                       · {shortDate(customer.subscription_end_date)}

@@ -28,6 +28,8 @@ export type Customer = {
   password: string
   connection_type: "DHCP" | "STATIC" | "PPPoE"
   credentials: Credentials
+  /** Added in the browser for offline customers: when the router says they dropped. */
+  last_seen?: string | null
 }
 
 export type Credentials = {}
