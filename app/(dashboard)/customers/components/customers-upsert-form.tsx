@@ -77,7 +77,7 @@ export const formSchema = z.object({
   connection_type: z.enum(["DHCP", "STATIC", "PPPoE"], "Connection type is required"),
   username: z
     .string({ error: "Username is required" })
-    .max(30, "Too long")
+    .max(150, "Too long")
     .regex(/^(?![._])(?!.*[._]{2})[a-zA-Z0-9._]+(?<![._])$/, "Invalid format"),
   password: z.string({ error: "Password is required" }).min(5).max(128),
 
