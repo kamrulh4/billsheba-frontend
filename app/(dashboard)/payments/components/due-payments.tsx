@@ -153,7 +153,7 @@ export function DuePayments({
   const chips = (g: DueGroup) => (
     <>
       {g.bills.map((b) => (
-        <BillChip key={b.id} bill={b} at={now} tag={false} />
+        <BillChip key={b.id} bill={b} at={now} tag={false} onClick={() => collect(b)} />
       ))}
       {g.given > 0 && (
         <span className="text-muted-foreground text-xs">

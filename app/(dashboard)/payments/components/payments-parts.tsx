@@ -26,24 +26,42 @@ export function BillChip({
   bill,
   at,
   tag = true,
+  onClick,
 }: {
   bill: Payment
   at: Date
   /** Spell out "advance" / "due" next to the month. */
   tag?: boolean
+  /** Makes the chip a button (e.g. collect this very month). */
+  onClick?: () => void
 }) {
   const { locale, t } = useT()
   const tone = billTone(bill.billing_month, bill.billing_year, at)
   const word =
     tone === "ahead" ? t("pay.ahead") : tone === "behind" ? t("pay.behind") : ""
+  const label = billLabel(bill.billing_month, bill.billing_year, locale)
+  const className = cn(
+    "inline-flex shrink-0 items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] leading-4",
+    TONES[tone],
+  )
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        title={`${t("pay.collect")}: ${label}`}
+        className={cn(
+          className,
+          "cursor-pointer transition hover:ring-2 hover:ring-primary/40 active:scale-95",
+        )}
+      >
+        {label}
+      </button>
+    )
+  }
   return (
-    <span
-      className={cn(
-        "inline-flex shrink-0 items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] leading-4",
-        TONES[tone],
-      )}
-    >
-      {billLabel(bill.billing_month, bill.billing_year, locale)}
+    <span className={className}>
+      {label}
       {tag && word && ` · ${word}`}
     </span>
   )

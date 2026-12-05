@@ -34,6 +34,7 @@ import {
 import { Textarea } from "@/components/ui/textarea"
 import { useSession } from "@/hooks/rq/use-auth-query"
 import { useCreatePayment, useUpdatePayment } from "@/hooks/rq/use-payment-query"
+import { billLabel } from "@/lib/bill-period"
 import { cn } from "@/lib/utils"
 import { useT } from "@/providers/locale-provider"
 import { usePaymentsStore } from "@/stores/payments-store"
@@ -59,7 +60,7 @@ const formSchema = z.object({
 })
 
 export function PaymentsUpsertForm() {
-  const { t } = useT()
+  const { t, locale } = useT()
   const { setIsUpsertPaymentDialogOpen, paymentMutationType, selectedPayment } =
     usePaymentsStore()
   const { mutate: triggerCreatePayment, isPending: isCreatePaymentPending } =
@@ -124,20 +125,32 @@ export function PaymentsUpsertForm() {
                 <FormLabel>
                   <Tx>Billing Month</Tx>
                 </FormLabel>
-                <Select onValueChange={field.onChange} defaultValue={field.value}>
-                  <FormControl>
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select Month" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    {months.map((m) => (
-                      <SelectItem key={m.value} value={m.value}>
-                        <m.icon /> {m.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                {paymentMutationType === "collect" ? (
+                  // collecting a bill still owed: it is this month of this year, not to be changed here
+                  <div className="flex h-9 items-center gap-2 rounded-md border bg-muted/50 px-3 font-medium text-sm">
+                    <CalendarIcon className="size-4 text-muted-foreground" />
+                    {billLabel(
+                      selectedPayment.billing_month,
+                      selectedPayment.billing_year,
+                      locale,
+                    )}
+                  </div>
+                ) : (
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder="Select Month" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {months.map((m) => (
+                        <SelectItem key={m.value} value={m.value}>
+                          <m.icon /> {m.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
                 <FormMessage />
               </FormItem>
             )}
