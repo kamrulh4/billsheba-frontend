@@ -11,6 +11,7 @@ export function downloadPaymentsCsv(rows: Payment[]) {
     "Phone",
     "Username",
     "Month",
+    "Year",
     "Bill",
     "Discount",
     "Paid",
@@ -27,6 +28,7 @@ export function downloadPaymentsCsv(rows: Payment[]) {
       p.customer.phone,
       p.customer.username,
       p.billing_month,
+      p.billing_year,
       p.bill_amount,
       p.discount,
       p.amount,
@@ -44,7 +46,7 @@ export function downloadPaymentsCsv(rows: Payment[]) {
     [
       head.map(cell).join(","),
       ...lines,
-      ["", "", "", "", "", "", "Total", total].map(cell).join(","),
+      ["", "", "", "", "", "", "", "Total", total].map(cell).join(","),
     ].join("\r\n")
   const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }))
   const a = document.createElement("a")

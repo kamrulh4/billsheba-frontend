@@ -17,6 +17,7 @@ export type Payment = {
   discount: string
   due: string
   billing_month: string
+  billing_year: number
   payment_method: string
   paid: boolean
   transaction_id: string
@@ -36,6 +37,7 @@ export type Customer = {
   nid: string
   is_free: boolean
   username: string
+  area?: string
 }
 
 export type EntryBy = {
@@ -47,8 +49,8 @@ export type EntryBy = {
   email: string
 }
 
+/** The paid list: money taken between these days (YYYY-MM-DD, both included). */
 export type PaymentFilters = {
-  year: string
-  /** Billing months asked from the server, comma separated: "NOVEMBER,DECEMBER". */
-  month: string
+  start_date: string
+  end_date: string
 }

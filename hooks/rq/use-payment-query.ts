@@ -9,23 +9,30 @@ import { httpV1 } from "@/lib/xior"
 import { usePaymentsStore } from "@/stores/payments-store"
 import { Payment, PaymentFilters, PaymentResponse } from "@/types/payments"
 
+function listPayments(params: Record<string, string | boolean>) {
+  return httpV1
+    .request<PaymentResponse>({
+      method: "GET",
+      url: "/payments",
+      // the whole range in one go; the page filters and adds up on the client
+      params: { page: 1, page_size: 100_000, ...params },
+    })
+    .then((res) => res.data)
+}
+
+/** Money taken between two days. */
 export function getPaymentListOptions(filters: PaymentFilters) {
   return queryOptions({
-    queryKey: ["payments", "list", filters],
-    queryFn: () => {
-      return httpV1
-        .request<PaymentResponse>({
-          method: "GET",
-          url: "/payments",
-          params: {
-            page: 1,
-            // all of the chosen months in one go (a year of a large ISP is more than 10,000 bills)
-            page_size: 100_000,
-            ...filters,
-          },
-        })
-        .then((res) => res.data)
-    },
+    queryKey: ["payments", "paid", filters],
+    queryFn: () => listPayments({ paid: true, ...filters }),
+  })
+}
+
+/** Every bill still owed by an active customer, whatever its month or year. */
+export function getDueListOptions() {
+  return queryOptions({
+    queryKey: ["payments", "due"],
+    queryFn: () => listPayments({ due: true }),
   })
 }
 
@@ -97,6 +104,10 @@ export function useGetPaymentList() {
   const { paymentFilters } = usePaymentsStore()
 
   return useQuery(getPaymentListOptions(paymentFilters))
+}
+
+export function useGetDueList() {
+  return useQuery(getDueListOptions())
 }
 
 export function useCreatePayment() {

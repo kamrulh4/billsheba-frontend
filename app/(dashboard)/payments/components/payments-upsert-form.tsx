@@ -35,6 +35,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { useSession } from "@/hooks/rq/use-auth-query"
 import { useCreatePayment, useUpdatePayment } from "@/hooks/rq/use-payment-query"
 import { cn } from "@/lib/utils"
+import { useT } from "@/providers/locale-provider"
 import { usePaymentsStore } from "@/stores/payments-store"
 import { months, paymentMethods } from "../data/data"
 import { CustomerSelect } from "./customer-select-form"
@@ -58,6 +59,7 @@ const formSchema = z.object({
 })
 
 export function PaymentsUpsertForm() {
+  const { t } = useT()
   const { setIsUpsertPaymentDialogOpen, paymentMutationType, selectedPayment } =
     usePaymentsStore()
   const { mutate: triggerCreatePayment, isPending: isCreatePaymentPending } =
@@ -94,7 +96,7 @@ export function PaymentsUpsertForm() {
   function onSubmit(formValues: z.infer<typeof formSchema>) {
     // "paid" is decided by the server: it is paid once amount + discount covers the bill
     const values = { ...formValues, discount: formValues.discount || undefined }
-    if (paymentMutationType === "edit" && selectedPayment?.uid) {
+    if (paymentMutationType !== "add" && selectedPayment?.uid) {
       triggerUpdatePayment(
         { payload: values, uid: selectedPayment.uid },
         {
@@ -330,7 +332,11 @@ export function PaymentsUpsertForm() {
             disabled={isCreatePaymentPending || isUpdatePaymentPending}
           >
             <Save />
-            {paymentMutationType === "edit" ? "Update Payment" : "Create Payment"}
+            {paymentMutationType === "collect"
+              ? t("pay.collect")
+              : paymentMutationType === "edit"
+                ? "Update Payment"
+                : "Create Payment"}
           </Button>
         </div>
       </form>

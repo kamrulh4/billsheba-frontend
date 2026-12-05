@@ -5,6 +5,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { useT } from "@/providers/locale-provider"
 import { resetPaymentsStore, usePaymentsStore } from "@/stores/payments-store"
 import { PaymentsUpsertForm } from "./payments-upsert-form"
 
@@ -12,11 +13,19 @@ export function PaymentsUpsertDialog() {
   const { isUpsertPaymentDialogOpen, setIsUpsertPaymentDialogOpen, paymentMutationType } =
     usePaymentsStore()
 
-  const title = paymentMutationType === "add" ? "Add Payment" : "Edit Payment"
+  const { t } = useT()
+  const title =
+    paymentMutationType === "add"
+      ? "Add Payment"
+      : paymentMutationType === "collect"
+        ? t("pay.collectTitle")
+        : "Edit Payment"
   const description =
     paymentMutationType === "add"
       ? "Add a new payment to the system."
-      : "Edit the existing payment."
+      : paymentMutationType === "collect"
+        ? t("pay.collectHint")
+        : "Edit the existing payment."
 
   return (
     <Dialog

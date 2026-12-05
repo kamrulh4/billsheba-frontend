@@ -10,6 +10,7 @@ import {
   getFilteredRowModel,
   getPaginationRowModel,
   getSortedRowModel,
+  Row,
   SortingState,
   useReactTable,
   VisibilityState,
@@ -37,6 +38,11 @@ interface DataTableProps<TData, TValue> {
   initialVisibility?: VisibilityState
   /** Filters already applied on the first render. */
   initialFilters?: ColumnFiltersState
+  /** A header row whenever this key changes from one row to the next (e.g. the day). Left out while sorted. */
+  groupRow?: (
+    row: Row<TData>,
+    table: ReturnType<typeof useReactTable<TData>>,
+  ) => { key: string; label: React.ReactNode; aside?: React.ReactNode }
 }
 
 const emptyArray = [] as any[]
@@ -48,6 +54,7 @@ export function useDataTable<TData, TValue>({
   pagination = true,
   initialVisibility = {},
   initialFilters = [],
+  groupRow,
 }: DataTableProps<TData, TValue>) {
   const { p } = useT()
   const [rowSelection, setRowSelection] = React.useState({})
@@ -107,6 +114,9 @@ export function useDataTable<TData, TValue>({
     }
   }
 
+  // rows sorted by a column no longer run day by day
+  const grouped = groupRow && sorting.length === 0
+
   const render = (
     <>
       <div className="space-y-4">
@@ -136,15 +146,36 @@ export function useDataTable<TData, TValue>({
             </TableHeader>
             <TableBody>
               {table.getRowModel().rows?.length ? (
-                table.getRowModel().rows.map((row) => (
-                  <TableRow key={row.id} data-state={row.getIsSelected() && "selected"}>
-                    {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id}>
-                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                ))
+                table.getRowModel().rows.map((row, index, rows) => {
+                  const group = grouped ? groupRow(row, table) : undefined
+                  const showGroup =
+                    group &&
+                    (index === 0 || groupRow?.(rows[index - 1], table).key !== group.key)
+                  return (
+                    <React.Fragment key={row.id}>
+                      {showGroup && (
+                        <TableRow className="hover:bg-transparent">
+                          <TableCell
+                            colSpan={row.getVisibleCells().length}
+                            className="pt-4 pb-1.5"
+                          >
+                            <div className="flex items-baseline justify-between font-semibold">
+                              <span>{group.label}</span>
+                              {group.aside}
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      )}
+                      <TableRow data-state={row.getIsSelected() && "selected"}>
+                        {row.getVisibleCells().map((cell) => (
+                          <TableCell key={cell.id}>
+                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                          </TableCell>
+                        ))}
+                      </TableRow>
+                    </React.Fragment>
+                  )
+                })
               ) : (
                 <TableRow>
                   <TableCell colSpan={columns.length} className="h-24 text-center">
