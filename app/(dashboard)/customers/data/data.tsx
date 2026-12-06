@@ -65,3 +65,17 @@ export const presenceOptions = [
   { label: "Online", value: "online", icon: WifiIcon },
   { label: "Offline", value: "offline", icon: WifiOffIcon },
 ]
+
+/** Filter choices for the Package dropdown: the packages the loaded customers actually use. */
+export function packageOptions(
+  rows: { original: { package?: { id: number; name: string } | null } }[],
+) {
+  const seen = new Map<string, string>()
+  for (const { original } of rows) {
+    const pkg = original.package
+    seen.set(String(pkg?.id ?? "none"), pkg?.name ?? "Not Assigned")
+  }
+  return [...seen]
+    .map(([value, label]) => ({ value, label }))
+    .sort((a, b) => a.label.localeCompare(b.label))
+}

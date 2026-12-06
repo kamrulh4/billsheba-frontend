@@ -21,7 +21,12 @@ import { useImportCustomers, useMyOrganization } from "@/hooks/rq/use-saas-query
 import { useT } from "@/providers/locale-provider"
 import { resetCustomersStore, useCustomersStore } from "@/stores/customers-store"
 import type { Customer } from "@/types/customers"
-import { connectionType, customerStatus, presenceOptions } from "../data/data"
+import {
+  connectionType,
+  customerStatus,
+  packageOptions,
+  presenceOptions,
+} from "../data/data"
 import { RouterImportDialog } from "./router-import-dialog"
 
 const MANAGERS = ["ADMIN", "OWNER", "MANAGER"]
@@ -164,6 +169,11 @@ export function CustomersMobileToolbar({ table }: { table: Table<Customer> }) {
             options={presenceOptions}
           />
         )}
+        <ChipFilter
+          column={table.getColumn("package_id")}
+          label="Package"
+          options={packageOptions(table.getCoreRowModel().rows)}
+        />
         <ChipFilter
           column={table.getColumn("connection_type")}
           label="Connection"

@@ -172,6 +172,13 @@ export const columns: ColumnDef<Customer>[] = [
     },
   },
   {
+    // hidden: only there so the toolbar can filter by package (the Package column shows name + price)
+    id: "package_id",
+    accessorFn: (c) => String(c.package?.id ?? "none"),
+    meta: { label: "Package" },
+    filterFn: (row, id, value) => value.includes(row.getValue(id)),
+  },
+  {
     accessorKey: "connection_type",
     meta: { label: "Connection" },
     header: ({ column }) => <DataTableColumnHeader column={column} title="Connection" />,

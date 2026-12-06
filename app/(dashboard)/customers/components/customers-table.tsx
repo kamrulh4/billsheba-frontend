@@ -76,7 +76,7 @@ export function CustomersTable() {
     columns,
     data: hydrated ? rows! : undefined!,
     loading: isLoading || !hydrated,
-    initialVisibility: { presence: false },
+    initialVisibility: { presence: false, package_id: false },
   })
 
   return (

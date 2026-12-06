@@ -13,7 +13,12 @@ import { useCan } from "@/lib/permissions"
 import { useT } from "@/providers/locale-provider"
 import { resetCustomersStore, useCustomersStore } from "@/stores/customers-store"
 import type { Customer } from "@/types/customers"
-import { connectionType, customerStatus, presenceOptions } from "../data/data"
+import {
+  connectionType,
+  customerStatus,
+  packageOptions,
+  presenceOptions,
+} from "../data/data"
 import { RouterImportButton } from "./router-import-dialog"
 
 interface DataTableToolbarProps<TData> {
@@ -117,6 +122,14 @@ export function CustomersTableToolbar<TData>({ table }: DataTableToolbarProps<TD
               column={table.getColumn("presence")}
               title="Online"
               options={presenceOptions}
+            />
+          )}
+          {table.getColumn("package_id") && (
+            <DataTableFacetedFilter
+              inline
+              column={table.getColumn("package_id")}
+              title="Package"
+              options={packageOptions(table.getCoreRowModel().rows as never)}
             />
           )}
           {table.getColumn("connection_type") && (
