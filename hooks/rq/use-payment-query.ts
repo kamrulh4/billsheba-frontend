@@ -53,6 +53,8 @@ function createPaymentOptions() {
     },
     onSettled: (_data, _error, _variables, _onMutateResult, context) => {
       context.client.invalidateQueries({ queryKey: ["payments"] })
+      // the customer's own history and active status follow the payment
+      context.client.invalidateQueries({ queryKey: ["customers"] })
     },
   })
 }

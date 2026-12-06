@@ -33,9 +33,12 @@ import { DEFAULT_TEMPLATES, MAX_TEMPLATE_SEGMENTS, sampleMessage } from "@/lib/s
 import { toast } from "@/lib/toast"
 import { useT } from "@/providers/locale-provider"
 import type { OrganizationSettings } from "@/types/saas"
-import { SETTINGS_LIST_CLASS, SETTINGS_TAB_CLASS } from "./settings-tabs"
+import { UsersTable } from "../users/components/users-table"
 
-const TABS = ["profile", "payments", "sms", "router"]
+const SETTINGS_LIST_CLASS =
+  "no-scrollbar flex h-10 w-full justify-start overflow-x-auto sm:w-fit sm:justify-center"
+
+const TABS = ["profile", "payments", "sms", "router", "users"]
 
 type Draft = Partial<OrganizationSettings> & {
   router_password?: string
@@ -146,10 +149,9 @@ export function SettingsContent() {
           <TabsTrigger className="shrink-0 px-3" value="router">
             {t("settings.tabRouter")}
           </TabsTrigger>
-          {/* the people of this ISP live on their own page, but sit in the same row */}
-          <Link href="/settings/users" className={SETTINGS_TAB_CLASS}>
+          <TabsTrigger className="shrink-0 px-3" value="users">
             {t("nav.users")}
-          </Link>
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="profile" className="space-y-6">
@@ -444,6 +446,10 @@ export function SettingsContent() {
             </CardContent>
           </Card>
         </TabsContent>
+        <TabsContent value="users">
+          <UsersTable />
+        </TabsContent>
+
         <TabsContent value="router" className="space-y-6">
           <Card>
             <CardHeader>

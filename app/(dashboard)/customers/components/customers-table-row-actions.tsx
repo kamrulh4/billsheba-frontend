@@ -74,18 +74,18 @@ export function CustomersTableRowActions({ row }: CustomersTableRowActionsProps)
           >
             <Tx>View</Tx>
           </DropdownMenuItem>
+          {/* staff may correct a customer's details; the rest is for managers */}
+          <DropdownMenuItem
+            onClick={() => {
+              setIsUpsertCustomerDialogOpen(true)
+              setCustomerMutationType("edit")
+              setSelectedCustomer(row.original)
+            }}
+          >
+            <Tx>Edit</Tx>
+          </DropdownMenuItem>
           {manage && (
             <>
-              <DropdownMenuItem
-                onClick={() => {
-                  setIsUpsertCustomerDialogOpen(true)
-                  setCustomerMutationType("edit")
-                  setSelectedCustomer(row.original)
-                }}
-              >
-                <Tx>Edit</Tx>
-              </DropdownMenuItem>
-
               <DropdownMenuSeparator />
 
               <DropdownMenuSub>

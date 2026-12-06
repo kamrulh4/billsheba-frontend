@@ -17,6 +17,14 @@ const MONTHS = [
 
 const tag = (locale: Locale) => (locale === "bn" ? "bn-BD" : "en-GB")
 
+/** What a customer's package costs a month, as the text an amount box takes ("" when there is none). */
+export function packagePrice(customer?: {
+  package?: { price?: string | number } | null
+}) {
+  const price = Number(customer?.package?.price)
+  return price > 0 ? String(price) : ""
+}
+
 /** A bill's month as a number that sorts: 2026 DECEMBER -> 2026*12 + 11. */
 export function billKey(month: string, year: number | string) {
   return Number(year) * 12 + Math.max(0, MONTHS.indexOf(month))

@@ -12,6 +12,8 @@ export type Session = {
   can_view_accounts?: boolean
   /** the activity log (always true for owners) */
   can_view_audit?: boolean
+  /** may waive part of a bill (admins and managers always may) */
+  can_give_discount?: boolean
   created_at: Date
   updated_at: Date
   /** null for the platform owner (super admin) */

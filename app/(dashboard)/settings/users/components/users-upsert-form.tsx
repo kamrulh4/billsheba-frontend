@@ -39,6 +39,7 @@ const baseSchema = z.object({
   // what the owner allows this person to see on top of their role
   can_view_accounts: z.boolean().optional(),
   can_view_audit: z.boolean().optional(),
+  can_give_discount: z.boolean().optional(),
 })
 
 const addSchema = baseSchema
@@ -104,6 +105,7 @@ export function UsersUpsertForm() {
       kind: selectedUser?.kind ?? "",
       can_view_accounts: selectedUser?.can_view_accounts ?? false,
       can_view_audit: selectedUser?.can_view_audit ?? false,
+      can_give_discount: selectedUser?.can_give_discount ?? false,
       // image: selectedUser?.image ?? "",
     },
   })
@@ -120,6 +122,7 @@ export function UsersUpsertForm() {
     if (!grantable) {
       values.can_view_accounts = undefined
       values.can_view_audit = undefined
+      values.can_give_discount = undefined
     }
     if (userMutationType === "edit" && selectedUser?.uid) {
       triggerUpdateUser(
@@ -342,6 +345,7 @@ export function UsersUpsertForm() {
                 [
                   ["can_view_accounts", "perm.accounts", "perm.accountsHint"],
                   ["can_view_audit", "perm.audit", "perm.auditHint"],
+                  ["can_give_discount", "perm.discount", "perm.discountHint"],
                 ] as const
               ).map(([name, label, hint]) => (
                 <FormField

@@ -1,17 +1,6 @@
-import { Metadata } from "next"
-import { SettingsTabBar } from "../components/settings-tabs"
-import { UsersTable } from "./components/users-table"
+import { redirect } from "next/navigation"
 
-export const metadata: Metadata = {
-  title: "Users",
-  description: "Manage your users",
-}
-
-export default async function UsersPage() {
-  return (
-    <>
-      <SettingsTabBar />
-      <UsersTable />
-    </>
-  )
+// Users is a tab of Settings now; keep this address working.
+export default function UsersPage() {
+  redirect("/settings?tab=users")
 }

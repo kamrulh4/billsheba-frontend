@@ -24,10 +24,13 @@ import {
 } from "@/components/ui/form"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { useGetCustomerList } from "@/hooks/rq/use-customers-query"
+import { packagePrice } from "@/lib/bill-period"
 import { cn, generateAvatarUrl, getInitials } from "@/lib/utils"
+import { usePaymentsStore } from "@/stores/payments-store"
 
 export function CustomerSelect() {
   const form = useFormContext()
+  const { paymentMutationType } = usePaymentsStore()
   const { data: customerData } = useGetCustomerList()
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState("")
@@ -108,6 +111,9 @@ export function CustomerSelect() {
                               key={customer.id}
                               onSelect={() => {
                                 form.setValue("customer_id", customer.id)
+                                // a new payment starts at the package price; the person may lower it or add a discount
+                                if (paymentMutationType === "add")
+                                  form.setValue("amount", packagePrice(customer))
                                 setOpen(false)
                               }}
                             >

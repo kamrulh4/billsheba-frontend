@@ -32,6 +32,7 @@ export function PaymentsUpsertDialog() {
       open={isUpsertPaymentDialogOpen}
       onOpenChange={() => {
         resetPaymentsStore("selectedPayment")
+        resetPaymentsStore("presetCustomer")
         setIsUpsertPaymentDialogOpen(false)
       }}
     >

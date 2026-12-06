@@ -21,6 +21,8 @@ export function useCan() {
     /** reports, expenses, total revenue: owners, and people the owner allowed */
     money: ADMIN_KINDS.includes(kind) || !!data?.can_view_accounts,
     audit: !!data?.can_view_audit,
+    /** waive part of a bill when collecting */
+    discount: !!data?.can_give_discount,
     /** edit/delete/import/export, approve requests, packages: Admin, Owner, Manager */
     manage: MANAGER_KINDS.includes(kind),
     /** billing, user management: Admin, Owner */

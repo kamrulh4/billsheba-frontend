@@ -19,4 +19,6 @@ export type User = {
   can_view_accounts?: boolean
   /** set by the owner: may read the activity log */
   can_view_audit?: boolean
+  /** set by the owner: may waive part of a bill when collecting */
+  can_give_discount?: boolean
 }

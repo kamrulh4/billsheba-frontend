@@ -34,7 +34,7 @@ import {
 import { Textarea } from "@/components/ui/textarea"
 import { useSession } from "@/hooks/rq/use-auth-query"
 import { useCreatePayment, useUpdatePayment } from "@/hooks/rq/use-payment-query"
-import { billLabel } from "@/lib/bill-period"
+import { billLabel, packagePrice } from "@/lib/bill-period"
 import { cn } from "@/lib/utils"
 import { useT } from "@/providers/locale-provider"
 import { usePaymentsStore } from "@/stores/payments-store"
@@ -46,6 +46,7 @@ const formSchema = z.object({
     required_error: "Please select a customer.",
   }),
   billing_month: z.string().optional(),
+  billing_year: z.number().optional(),
   payment_method: z.string().optional(),
   bill_amount: z.string().optional(),
   amount: z.string().optional(),
@@ -61,21 +62,36 @@ const formSchema = z.object({
 
 export function PaymentsUpsertForm() {
   const { t, locale } = useT()
-  const { setIsUpsertPaymentDialogOpen, paymentMutationType, selectedPayment } =
-    usePaymentsStore()
+  const {
+    setIsUpsertPaymentDialogOpen,
+    paymentMutationType,
+    selectedPayment,
+    presetCustomer,
+  } = usePaymentsStore()
   const { mutate: triggerCreatePayment, isPending: isCreatePaymentPending } =
     useCreatePayment()
   const { mutate: triggerUpdatePayment, isPending: isUpdatePaymentPending } =
     useUpdatePayment()
 
+  // the bill's year sits next to its month: a month alone could mean last year's bill
+  const thisYear = new Date().getFullYear()
+  const picked = Number(selectedPayment?.billing_year) || thisYear
+  const years = [
+    ...new Set([thisYear - 2, thisYear - 1, thisYear, thisYear + 1, picked]),
+  ].sort()
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      customer_id: selectedPayment?.customer?.id,
-      billing_month: selectedPayment?.billing_month || "JANUARY",
+      customer_id: selectedPayment?.customer?.id ?? presetCustomer?.id,
+      billing_month:
+        selectedPayment?.billing_month ||
+        months[new Date().getMonth()]?.value ||
+        "JANUARY",
+      billing_year: Number(selectedPayment?.billing_year) || new Date().getFullYear(),
       payment_method: selectedPayment?.payment_method || "CASH",
       bill_amount: selectedPayment?.bill_amount,
-      amount: selectedPayment?.amount,
+      amount: selectedPayment?.amount ?? packagePrice(presetCustomer),
       discount:
         selectedPayment?.discount && Number(selectedPayment.discount) > 0
           ? selectedPayment.discount
@@ -88,11 +104,9 @@ export function PaymentsUpsertForm() {
     },
   })
 
-  // only an admin or manager may waive money; staff just do not see the field
+  // admins and managers may waive money, others only when the owner allowed it; the server decides
   const { data: session } = useSession()
-  const canDiscount = ["ADMIN", "OWNER", "MANAGER", "SUPER_ADMIN"].includes(
-    session?.kind ?? "",
-  )
+  const canDiscount = !!session?.can_give_discount
 
   function onSubmit(formValues: z.infer<typeof formSchema>) {
     // "paid" is decided by the server: it is paid once amount + discount covers the bill
@@ -136,20 +150,37 @@ export function PaymentsUpsertForm() {
                     )}
                   </div>
                 ) : (
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Select Month" />
+                  <div className="grid grid-cols-[1fr_auto] gap-2">
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger className="w-full">
+                          <SelectValue placeholder="Select Month" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {months.map((m) => (
+                          <SelectItem key={m.value} value={m.value}>
+                            <m.icon /> {m.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Select
+                      onValueChange={(y) => form.setValue("billing_year", Number(y))}
+                      defaultValue={String(form.getValues("billing_year"))}
+                    >
+                      <SelectTrigger className="w-24">
+                        <SelectValue />
                       </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {months.map((m) => (
-                        <SelectItem key={m.value} value={m.value}>
-                          <m.icon /> {m.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                      <SelectContent>
+                        {years.map((y) => (
+                          <SelectItem key={y} value={String(y)}>
+                            {y}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
                 )}
                 <FormMessage />
               </FormItem>

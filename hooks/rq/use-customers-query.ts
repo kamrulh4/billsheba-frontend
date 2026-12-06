@@ -116,28 +116,6 @@ function getCustomerPaymentsOptions(uid: string) {
   })
 }
 
-// Add payment for a customer
-function createCustomerPaymentOptions(uid: string) {
-  return mutationOptions({
-    mutationKey: ["customers", "payments", "add", uid],
-    mutationFn: (payload: any) =>
-      httpV1
-        .request({
-          method: "POST",
-          url: `/customers/${uid}/payments`,
-          data: payload,
-        })
-        .then((res) => res.data),
-    onSuccess: () => {
-      toast.success("Payment added successfully")
-    },
-
-    onSettled: (_data, _error, _variables, _onMutateResult, context) => {
-      context.client.invalidateQueries({ queryKey: ["customers", "payments", uid] })
-    },
-  })
-}
-
 // Generate bill for customers
 function generateCustomerBillOptions() {
   return mutationOptions({
@@ -199,10 +177,6 @@ export function useDeleteCustomer() {
 
 export function useGetCustomerPayments(uid: string) {
   return useQuery(getCustomerPaymentsOptions(uid))
-}
-
-export function useCreateCustomerPayment(uid: string) {
-  return useMutation(createCustomerPaymentOptions(uid))
 }
 
 export function useGenerateCustomerBill() {
