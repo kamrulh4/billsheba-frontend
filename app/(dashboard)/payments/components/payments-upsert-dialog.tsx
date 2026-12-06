@@ -1,3 +1,4 @@
+import { useEffect } from "react"
 import {
   Dialog,
   DialogContent,
@@ -14,6 +15,13 @@ export function PaymentsUpsertDialog() {
     usePaymentsStore()
 
   const { t } = useT()
+  // however the form was closed (saved, cancelled, clicked away), the next one starts blank
+  useEffect(() => {
+    if (!isUpsertPaymentDialogOpen) {
+      resetPaymentsStore("selectedPayment")
+      resetPaymentsStore("presetCustomer")
+    }
+  }, [isUpsertPaymentDialogOpen])
   const title =
     paymentMutationType === "add"
       ? "Add Payment"
