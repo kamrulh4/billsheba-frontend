@@ -13,7 +13,7 @@ import { useGetPackageList } from "@/hooks/rq/use-packages-query"
 import { useHydrated } from "@/hooks/use-hydrated"
 import { useCan } from "@/lib/permissions"
 import { useT } from "@/providers/locale-provider"
-import { usePackagesStore } from "@/stores/packages-store"
+import { resetPacksgesStore, usePackagesStore } from "@/stores/packages-store"
 import type { Package } from "@/types/packages"
 import { PackagesTableRowActions } from "./packages-table-row-actions"
 import { RouterProfilesButton } from "./router-profiles-dialog"
@@ -41,6 +41,7 @@ export function PackagesTable() {
     text(pkg).toLowerCase().includes(search.trim().toLowerCase()),
   )
   const add = () => {
+    resetPacksgesStore("selectedPackage") // a new package starts blank
     setPackageMutationType("add")
     setIsUpsertPackageDialogOpen(true)
   }

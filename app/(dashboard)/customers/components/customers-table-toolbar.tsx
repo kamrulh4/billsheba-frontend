@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button"
 import { useImportCustomers, useMyOrganization } from "@/hooks/rq/use-saas-query"
 import { useCan } from "@/lib/permissions"
 import { useT } from "@/providers/locale-provider"
-import { useCustomersStore } from "@/stores/customers-store"
+import { resetCustomersStore, useCustomersStore } from "@/stores/customers-store"
 import type { Customer } from "@/types/customers"
 import { connectionType, customerStatus, presenceOptions } from "../data/data"
 import { RouterImportButton } from "./router-import-dialog"
@@ -83,6 +83,8 @@ export function CustomersTableToolbar<TData>({ table }: DataTableToolbarProps<TD
           <DataTableViewOptions table={table} label={p("Columns")} className="ml-0 h-9" />
           <Button
             onClick={() => {
+              // a new customer starts blank, not as whoever was looked at last
+              resetCustomersStore("selectedCustomer")
               setIsUpsertCustomerDialogOpen(true)
               setCustomerMutationType("add")
             }}

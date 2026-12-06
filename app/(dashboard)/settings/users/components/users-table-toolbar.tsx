@@ -8,7 +8,7 @@ import { DataTableViewOptions } from "@/components/data-table/data-table-view-op
 import { Tx } from "@/components/tx"
 import { Button } from "@/components/ui/button"
 import { useSession } from "@/hooks/rq/use-auth-query"
-import { useUsersStore } from "@/stores/users-store"
+import { resetUsersStore, useUsersStore } from "@/stores/users-store"
 import { genders, kinds } from "../data/data"
 
 interface DataTableToolbarProps<TData> {
@@ -66,6 +66,7 @@ export function UsersTableToolbar<TData>({ table }: DataTableToolbarProps<TData>
       {session?.kind === "ADMIN" && (
         <Button
           onClick={() => {
+            resetUsersStore("selectedUser") // a new user starts blank
             setIsUpsertUserDialogOpen(true)
             setUserMutationType("add")
           }}

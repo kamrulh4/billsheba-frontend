@@ -1,3 +1,4 @@
+import { useEffect } from "react"
 import {
   Dialog,
   DialogContent,
@@ -14,6 +15,11 @@ export function UpsertCustomersDialog() {
     setIsUpsertCustomerDialogOpen,
     customerMutationType,
   } = useCustomersStore()
+
+  // saved, cancelled or clicked away: the next form starts from nothing
+  useEffect(() => {
+    if (!isUpsertCustomerDialogOpen) resetCustomersStore("selectedCustomer")
+  }, [isUpsertCustomerDialogOpen])
 
   const title = customerMutationType === "add" ? "Add Customer" : "Edit Customer"
   const description =

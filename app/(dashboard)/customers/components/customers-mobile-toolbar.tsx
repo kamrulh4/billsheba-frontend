@@ -19,7 +19,7 @@ import { DropdownMenuItem } from "@/components/ui/dropdown-menu"
 import { useSession } from "@/hooks/rq/use-auth-query"
 import { useImportCustomers, useMyOrganization } from "@/hooks/rq/use-saas-query"
 import { useT } from "@/providers/locale-provider"
-import { useCustomersStore } from "@/stores/customers-store"
+import { resetCustomersStore, useCustomersStore } from "@/stores/customers-store"
 import type { Customer } from "@/types/customers"
 import { connectionType, customerStatus, presenceOptions } from "../data/data"
 import { RouterImportDialog } from "./router-import-dialog"
@@ -174,6 +174,7 @@ export function CustomersMobileToolbar({ table }: { table: Table<Customer> }) {
       <MobileFab
         label="Add"
         onClick={() => {
+          resetCustomersStore("selectedCustomer")
           setCustomerMutationType("add")
           setIsUpsertCustomerDialogOpen(true)
         }}
