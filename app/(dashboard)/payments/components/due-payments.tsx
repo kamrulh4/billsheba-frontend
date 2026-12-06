@@ -35,7 +35,7 @@ const ALL = "__all"
 
 export type DueGroup = {
   customer: Customer
-  /** Oldest first. */
+  /** Oldest first, so the last one is the newest bill. */
   bills: Payment[]
   /** Still owed over all of them. */
   due: number
@@ -265,7 +265,7 @@ export function DuePayments({
                   <div className="flex flex-wrap items-center gap-1">{chips(g)}</div>
                   {totals(g)}
                   {call(g)}
-                  <Button size="sm" onClick={() => collect(g.bills[0])}>
+                  <Button size="sm" onClick={() => collect(g.bills[g.bills.length - 1])}>
                     {t("pay.collect")}
                   </Button>
                 </div>
@@ -356,7 +356,7 @@ export function DuePayments({
                     {call(g)}
                     <Button
                       className="h-10 flex-1 rounded-xl"
-                      onClick={() => collect(g.bills[0])}
+                      onClick={() => collect(g.bills[g.bills.length - 1])}
                     >
                       {t("pay.collect")}
                     </Button>
