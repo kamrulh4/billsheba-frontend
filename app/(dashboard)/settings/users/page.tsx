@@ -1,4 +1,5 @@
 import { Metadata } from "next"
+import { SettingsTabBar } from "../components/settings-tabs"
 import { UsersTable } from "./components/users-table"
 
 export const metadata: Metadata = {
@@ -7,5 +8,10 @@ export const metadata: Metadata = {
 }
 
 export default async function UsersPage() {
-  return <UsersTable />
+  return (
+    <>
+      <SettingsTabBar />
+      <UsersTable />
+    </>
+  )
 }

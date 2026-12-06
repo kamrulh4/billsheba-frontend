@@ -33,6 +33,7 @@ import { DEFAULT_TEMPLATES, MAX_TEMPLATE_SEGMENTS, sampleMessage } from "@/lib/s
 import { toast } from "@/lib/toast"
 import { useT } from "@/providers/locale-provider"
 import type { OrganizationSettings } from "@/types/saas"
+import { SETTINGS_LIST_CLASS, SETTINGS_TAB_CLASS } from "./settings-tabs"
 
 const TABS = ["profile", "payments", "sms", "router"]
 
@@ -132,11 +133,23 @@ export function SettingsContent() {
       <PageHeader title={t("settings.title")} description={t("settings.sub")} />
 
       <Tabs value={tab} onValueChange={openTab} className="gap-4">
-        <TabsList className="grid h-10 w-full grid-cols-4 sm:w-fit sm:min-w-md">
-          <TabsTrigger value="profile">{t("settings.tabProfile")}</TabsTrigger>
-          <TabsTrigger value="payments">{t("settings.tabPayments")}</TabsTrigger>
-          <TabsTrigger value="sms">{t("settings.tabSms")}</TabsTrigger>
-          <TabsTrigger value="router">{t("settings.tabRouter")}</TabsTrigger>
+        <TabsList className={SETTINGS_LIST_CLASS}>
+          <TabsTrigger className="shrink-0 px-3" value="profile">
+            {t("settings.tabProfile")}
+          </TabsTrigger>
+          <TabsTrigger className="shrink-0 px-3" value="payments">
+            {t("settings.tabPayments")}
+          </TabsTrigger>
+          <TabsTrigger className="shrink-0 px-3" value="sms">
+            {t("settings.tabSms")}
+          </TabsTrigger>
+          <TabsTrigger className="shrink-0 px-3" value="router">
+            {t("settings.tabRouter")}
+          </TabsTrigger>
+          {/* the people of this ISP live on their own page, but sit in the same row */}
+          <Link href="/settings/users" className={SETTINGS_TAB_CLASS}>
+            {t("nav.users")}
+          </Link>
         </TabsList>
 
         <TabsContent value="profile" className="space-y-6">

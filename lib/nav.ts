@@ -170,12 +170,6 @@ export const sections: Section[] = [
       },
     ],
   },
-  {
-    tabs: [
-      { key: "nav.settingsGeneral", url: "/settings", rule: { roles: MANAGERS } },
-      { key: "nav.users", url: "/settings/users", rule: { roles: MANAGERS } },
-    ],
-  },
 ]
 
 /** Tabs for the page at `path` (nothing when the page stands alone or only one tab is allowed). */

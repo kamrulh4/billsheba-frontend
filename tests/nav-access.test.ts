@@ -64,13 +64,9 @@ describe("tabs", () => {
     expect(tabsFor("/accounts/collections", manager)).toEqual([])
     expect(tabsFor("/accounts/collections", trusted)).toHaveLength(3)
   })
-  it("settings: general and users; none on the profile page or on packages", () => {
-    expect(tabsFor("/settings/users", owner).map((t) => t.url)).toEqual([
-      "/settings",
-      "/settings/users",
-    ])
-    expect(tabsFor("/packages", owner)).toEqual([])
-    expect(tabsFor("/settings/users/profile", owner)).toEqual([])
+  it("settings has its own tab row (inside the page), so no section tabs on top", () => {
+    expect(tabsFor("/settings", owner)).toEqual([])
+    expect(tabsFor("/settings/users", owner)).toEqual([])
   })
   it("a tab keeps its menu entry lit and gets its own heading", () => {
     const accounts = navItems.find((i) => i.key === "nav.accounts")!
