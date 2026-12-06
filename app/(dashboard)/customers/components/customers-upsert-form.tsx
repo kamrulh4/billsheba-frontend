@@ -42,6 +42,8 @@ import { Textarea } from "@/components/ui/textarea"
 import { useCreateCustomer, useUpdateCustomer } from "@/hooks/rq/use-customers-query"
 import { useGetPackageList } from "@/hooks/rq/use-packages-query"
 import { useMyOrganization } from "@/hooks/rq/use-saas-query"
+import { useCan, useRolling } from "@/lib/permissions"
+import { useT } from "@/providers/locale-provider"
 import { useCustomersStore } from "@/stores/customers-store"
 import type { CreateCustomer } from "@/types/customers"
 import { connectionType } from "../data/data"
@@ -95,6 +97,7 @@ export const formSchema = z.object({
     .optional(),
   is_free: z.boolean().optional(),
   connection_start_date: z.string().nullish(),
+  subscription_end_date: z.string().nullish(),
   is_active: z.boolean().optional(),
   ip_address: z.string().optional(),
   mac_address: z.string().max(32).optional(),
@@ -116,6 +119,9 @@ export function CustomersUpsertForm() {
   const packages = packageData?.results || []
 
   const { data: organization } = useMyOrganization()
+  const { t } = useT()
+  const rolling = useRolling()
+  const { manage } = useCan()
   const editing = customerMutationType === "edit"
   // an edit waiting for the operator to agree to what it changes on the router
   const [pending, setPending] = useState<{
@@ -144,6 +150,7 @@ export function CustomersUpsertForm() {
       is_free: selectedCustomer?.is_free,
       package_id: selectedCustomer?.package?.id.toString(),
       connection_start_date: null,
+      subscription_end_date: selectedCustomer?.subscription_end_date ?? "",
       // a new customer is active unless the operator says otherwise (the API default already is)
       is_active: selectedCustomer?.is_active ?? true,
       ip_address: selectedCustomer?.ip_address,
@@ -190,9 +197,14 @@ export function CustomersUpsertForm() {
   }
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
+    const { subscription_end_date, ...rest } = values
     const payload = {
-      ...values,
+      ...rest,
       package_id: values.package_id ? +values.package_id : undefined,
+      // only 30-day ISPs have an expiry date to set, and only admins and managers may set it
+      ...(rolling && manage
+        ? { subscription_end_date: subscription_end_date || null }
+        : {}),
     }
 
     if (editing) {
@@ -424,6 +436,24 @@ export function CustomersUpsertForm() {
                 )}
               />
             </div>
+            {rolling && manage && (
+              <FormField
+                control={form.control}
+                name="subscription_end_date"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t("customer.expiry")}</FormLabel>
+                    <FormControl>
+                      <Input type="date" {...field} value={field.value ?? ""} />
+                    </FormControl>
+                    <p className="text-muted-foreground text-xs">
+                      {t("customer.expiryHint")}
+                    </p>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
           </CardContent>
         </Card>
 

@@ -509,6 +509,9 @@ const en = {
   "pay.export": "Export CSV",
   "pay.paidTab": "Paid",
   "pay.dueTab": "Due",
+  "customer.expiry": "Expiry date",
+  "customer.expiryHint":
+    "The day the connection is paid up to. Renewing in Payments moves it forward.",
   "pay.renewTab": "Expiring",
   "pay.renewTabCount": "{n} to renew",
   "pay.renew": "Renew",
@@ -1130,6 +1133,9 @@ const bn: Record<MessageKey, string> = {
   "pay.export": "Export CSV",
   "pay.paidTab": "পরিশোধিত",
   "pay.dueTab": "বকেয়া",
+  "customer.expiry": "মেয়াদ শেষের তারিখ",
+  "customer.expiryHint":
+    "এই তারিখ পর্যন্ত সংযোগের টাকা দেওয়া আছে। পেমেন্টে নবায়ন করলে তারিখ সামনে বাড়ে।",
   "pay.renewTab": "মেয়াদ শেষ",
   "pay.renewTabCount": "{n} জন",
   "pay.renew": "নবায়ন",
