@@ -22,9 +22,33 @@ export type Payment = {
   paid: boolean
   transaction_id: string
   payment_date: Date | null
+  /** 30-day cycle: the day this payment keeps the connection paid up to */
+  valid_until?: string | null
   note: string
   created_at: Date
   updated_at: Date
+}
+
+/** 30-day cycle: a customer whose paid period is over, ends soon, or never started. */
+export type Renewal = {
+  id: number
+  uid: string
+  name: string
+  username: string
+  phone: string
+  area: string
+  is_active: boolean
+  package: { name: string; price: string } | null
+  subscription_end_date: string | null
+  /** negative: days since it ran out; null: never paid */
+  days_left: number | null
+}
+
+export type RenewalResponse = {
+  cycle: string
+  today?: string
+  count: number
+  results: Renewal[]
 }
 
 export type Customer = {
@@ -38,6 +62,8 @@ export type Customer = {
   is_free: boolean
   username: string
   area?: string
+  subscription_end_date?: string | null
+  package?: { name: string; price: string } | null
 }
 
 export type EntryBy = {

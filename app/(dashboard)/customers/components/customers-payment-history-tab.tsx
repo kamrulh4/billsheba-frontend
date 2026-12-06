@@ -3,7 +3,7 @@ import { Plus } from "lucide-react"
 import { Tx } from "@/components/tx"
 import { Button } from "@/components/ui/button"
 import { useGetCustomerPayments } from "@/hooks/rq/use-customers-query"
-import { billLabel } from "@/lib/bill-period"
+import { billLabel, fromIsoDay } from "@/lib/bill-period"
 import { useT } from "@/providers/locale-provider"
 import { useCustomersStore } from "@/stores/customers-store"
 import { usePaymentsStore } from "@/stores/payments-store"
@@ -74,9 +74,16 @@ export function CustomersPaymentHistoryTab() {
                         : "-"}
                     </td>
                     <td className="py-2 px-2">
-                      {payment.billing_month
-                        ? billLabel(payment.billing_month, payment.billing_year, locale)
-                        : "-"}
+                      {payment.valid_until
+                        ? t("pay.until", {
+                            date: fromIsoDay(payment.valid_until).toLocaleDateString(
+                              locale === "bn" ? "bn-BD" : "en-GB",
+                              { day: "numeric", month: "short", year: "numeric" },
+                            ),
+                          })
+                        : payment.billing_month
+                          ? billLabel(payment.billing_month, payment.billing_year, locale)
+                          : "-"}
                     </td>
                     <td className="py-2 px-2">
                       {payment.amount ? `BDT ${payment.amount}` : "-"}

@@ -204,9 +204,15 @@ export function SettingsContent() {
                   <option value="DAYS_30">{t("settings.rolling")}</option>
                 </NativeSelect>
               </Field>
-              <Field label={t("settings.suspendAfter")} hint={t("settings.suspendHint")}>
-                {text("due_day", { type: "number", min: 1, max: 28 })}
-              </Field>
+              {/* with 30-day billing a customer is switched off when their period ends, not on a day of the month */}
+              {(draft.billing_cycle ?? "MONTHLY") === "MONTHLY" && (
+                <Field
+                  label={t("settings.suspendAfter")}
+                  hint={t("settings.suspendHint")}
+                >
+                  {text("due_day", { type: "number", min: 1, max: 28 })}
+                </Field>
+              )}
               <label className="flex items-start gap-3 rounded-lg border p-3 text-sm sm:col-span-2">
                 <input
                   type="checkbox"

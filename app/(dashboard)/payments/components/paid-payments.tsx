@@ -66,11 +66,14 @@ export function PaidPayments({
   loading,
   dueTotal,
   dueCount,
+  rolling,
 }: {
   rows?: Payment[]
   loading: boolean
   dueTotal?: number
   dueCount?: number
+  /** 30-day billing: no discounts, and the due side is a count of renewals, not money */
+  rolling?: boolean
 }) {
   const { t, p, locale, money, num } = useT()
   const { manage } = useCan()
@@ -313,18 +316,29 @@ export function PaidPayments({
           value={money(collected)}
           tone="emerald"
         />
-        <Stat
-          label={t("pay.discount")}
-          value={money(discount)}
-          tone="amber"
-          align="center"
-        />
-        <Stat
-          label={t("pay.totalDueAll")}
-          value={dueTotal === undefined ? "…" : money(dueTotal)}
-          tone="red"
-          align="right"
-        />
+        {!rolling && (
+          <Stat
+            label={t("pay.discount")}
+            value={money(discount)}
+            tone="amber"
+            align="center"
+          />
+        )}
+        {rolling ? (
+          <Stat
+            label={t("pay.renewTab")}
+            value={dueCount === undefined ? "…" : num(dueCount)}
+            tone="red"
+            align="right"
+          />
+        ) : (
+          <Stat
+            label={t("pay.totalDueAll")}
+            value={dueTotal === undefined ? "…" : money(dueTotal)}
+            tone="red"
+            align="right"
+          />
+        )}
       </SummaryBar>
     </>
   )

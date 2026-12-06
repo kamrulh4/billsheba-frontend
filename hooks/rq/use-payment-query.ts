@@ -7,7 +7,12 @@ import {
 import { toast } from "@/lib/toast"
 import { httpV1 } from "@/lib/xior"
 import { usePaymentsStore } from "@/stores/payments-store"
-import { Payment, PaymentFilters, PaymentResponse } from "@/types/payments"
+import {
+  Payment,
+  PaymentFilters,
+  PaymentResponse,
+  RenewalResponse,
+} from "@/types/payments"
 
 function listPayments(params: Record<string, string | boolean>) {
   return httpV1
@@ -33,6 +38,17 @@ export function getDueListOptions() {
   return queryOptions({
     queryKey: ["payments", "due"],
     queryFn: () => listPayments({ due: true }),
+  })
+}
+
+/** 30-day cycle: customers whose paid period is over or ends within 3 days (or never began). */
+export function getRenewalListOptions() {
+  return queryOptions({
+    queryKey: ["payments", "renewals"],
+    queryFn: () =>
+      httpV1
+        .request<RenewalResponse>({ method: "GET", url: "/payments/renewals" })
+        .then((res) => res.data),
   })
 }
 
@@ -108,8 +124,8 @@ export function useGetPaymentList() {
   return useQuery(getPaymentListOptions(paymentFilters))
 }
 
-export function useGetDueList() {
-  return useQuery(getDueListOptions())
+export function useGetDueList(enabled = true) {
+  return useQuery({ ...getDueListOptions(), enabled })
 }
 
 export function useCreatePayment() {
@@ -122,4 +138,8 @@ export function useUpdatePayment() {
 
 export function useDeletePayment() {
   return useMutation(deletePaymentOptions())
+}
+
+export function useGetRenewalList(enabled = true) {
+  return useQuery({ ...getRenewalListOptions(), enabled })
 }

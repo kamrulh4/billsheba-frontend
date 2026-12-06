@@ -27,6 +27,8 @@ export type Organization = {
   email: string
   subscription_status: string
   subscription_end_date: string | null
+  /** MONTHLY, or DAYS_30 (paid for 30 days from the day of payment) */
+  billing_cycle?: string
   allowed_customer: number
   total_customer: number
 }

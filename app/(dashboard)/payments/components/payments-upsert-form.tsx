@@ -35,11 +35,13 @@ import { Textarea } from "@/components/ui/textarea"
 import { useSession } from "@/hooks/rq/use-auth-query"
 import { useCreatePayment, useUpdatePayment } from "@/hooks/rq/use-payment-query"
 import { billLabel, packagePrice } from "@/lib/bill-period"
+import { useRolling } from "@/lib/permissions"
 import { cn } from "@/lib/utils"
 import { useT } from "@/providers/locale-provider"
 import { usePaymentsStore } from "@/stores/payments-store"
 import { months, paymentMethods } from "../data/data"
 import { CustomerSelect } from "./customer-select-form"
+import { RollingPeriod } from "./rolling-period"
 
 const formSchema = z.object({
   customer_id: z.number({
@@ -107,6 +109,8 @@ export function PaymentsUpsertForm() {
   // admins and managers may waive money, others only when the owner allowed it; the server decides
   const { data: session } = useSession()
   const canDiscount = !!session?.can_give_discount
+  // 30-day billing has no months: the person picks how many periods are being paid
+  const rolling = useRolling()
 
   function onSubmit(formValues: z.infer<typeof formSchema>) {
     // "paid" is decided by the server: it is paid once amount + discount covers the bill
@@ -131,61 +135,63 @@ export function PaymentsUpsertForm() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <CustomerSelect />
 
-          <FormField
-            control={form.control}
-            name="billing_month"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>
-                  <Tx>Billing Month</Tx>
-                </FormLabel>
-                {paymentMutationType === "collect" ? (
-                  // collecting a bill still owed: it is this month of this year, not to be changed here
-                  <div className="flex h-9 items-center gap-2 rounded-md border bg-muted/50 px-3 font-medium text-sm">
-                    <CalendarIcon className="size-4 text-muted-foreground" />
-                    {billLabel(
-                      selectedPayment.billing_month,
-                      selectedPayment.billing_year,
-                      locale,
-                    )}
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-[1fr_auto] gap-2">
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger className="w-full">
-                          <SelectValue placeholder="Select Month" />
+          {!rolling && (
+            <FormField
+              control={form.control}
+              name="billing_month"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>
+                    <Tx>Billing Month</Tx>
+                  </FormLabel>
+                  {paymentMutationType === "collect" ? (
+                    // collecting a bill still owed: it is this month of this year, not to be changed here
+                    <div className="flex h-9 items-center gap-2 rounded-md border bg-muted/50 px-3 font-medium text-sm">
+                      <CalendarIcon className="size-4 text-muted-foreground" />
+                      {billLabel(
+                        selectedPayment.billing_month,
+                        selectedPayment.billing_year,
+                        locale,
+                      )}
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-[1fr_auto] gap-2">
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger className="w-full">
+                            <SelectValue placeholder="Select Month" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {months.map((m) => (
+                            <SelectItem key={m.value} value={m.value}>
+                              <m.icon /> {m.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <Select
+                        onValueChange={(y) => form.setValue("billing_year", Number(y))}
+                        defaultValue={String(form.getValues("billing_year"))}
+                      >
+                        <SelectTrigger className="w-24">
+                          <SelectValue />
                         </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {months.map((m) => (
-                          <SelectItem key={m.value} value={m.value}>
-                            <m.icon /> {m.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <Select
-                      onValueChange={(y) => form.setValue("billing_year", Number(y))}
-                      defaultValue={String(form.getValues("billing_year"))}
-                    >
-                      <SelectTrigger className="w-24">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {years.map((y) => (
-                          <SelectItem key={y} value={String(y)}>
-                            {y}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                )}
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+                        <SelectContent>
+                          {years.map((y) => (
+                            <SelectItem key={y} value={String(y)}>
+                              {y}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          )}
 
           <FormField
             control={form.control}
@@ -214,38 +220,42 @@ export function PaymentsUpsertForm() {
             )}
           />
 
-          <FormField
-            control={form.control}
-            name="amount"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>
-                  <Tx>Amount</Tx>
-                </FormLabel>
-                <FormControl>
-                  {/* <Input type="number" step="0.01" placeholder="500.00" {...field} /> */}
-                  <InputGroup>
-                    <InputGroupAddon>
-                      <InputGroupText>৳</InputGroupText>
-                    </InputGroupAddon>
-                    <InputGroupInput
-                      placeholder="0.00"
-                      type="number"
-                      step="1"
-                      min={0}
-                      {...field}
-                    />
-                    <InputGroupAddon align="inline-end">
-                      <InputGroupText>
-                        <Tx>BDT</Tx>
-                      </InputGroupText>
-                    </InputGroupAddon>
-                  </InputGroup>
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+          {rolling && paymentMutationType !== "edit" ? (
+            <RollingPeriod />
+          ) : (
+            <FormField
+              control={form.control}
+              name="amount"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>
+                    <Tx>Amount</Tx>
+                  </FormLabel>
+                  <FormControl>
+                    {/* <Input type="number" step="0.01" placeholder="500.00" {...field} /> */}
+                    <InputGroup>
+                      <InputGroupAddon>
+                        <InputGroupText>৳</InputGroupText>
+                      </InputGroupAddon>
+                      <InputGroupInput
+                        placeholder="0.00"
+                        type="number"
+                        step="1"
+                        min={0}
+                        {...field}
+                      />
+                      <InputGroupAddon align="inline-end">
+                        <InputGroupText>
+                          <Tx>BDT</Tx>
+                        </InputGroupText>
+                      </InputGroupAddon>
+                    </InputGroup>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          )}
 
           {canDiscount && (
             <FormField
@@ -378,9 +388,11 @@ export function PaymentsUpsertForm() {
             <Save />
             {paymentMutationType === "collect"
               ? t("pay.collect")
-              : paymentMutationType === "edit"
-                ? "Update Payment"
-                : "Create Payment"}
+              : paymentMutationType === "renew"
+                ? t("pay.renew")
+                : paymentMutationType === "edit"
+                  ? "Update Payment"
+                  : "Create Payment"}
           </Button>
         </div>
       </form>

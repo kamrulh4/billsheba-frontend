@@ -30,6 +30,13 @@ export function useCan() {
   }
 }
 
+/** Is this ISP billed per 30 days from the payment day (no monthly bills)? */
+export function useRolling() {
+  const { data } = useSession()
+  const cycle = data?.organization?.billing_cycle
+  return !!cycle && cycle !== "MONTHLY"
+}
+
 /** The signed-in person's role and extra permissions, as the menus and page guards want them. */
 export function useAccess() {
   const { kind, accounts, audit } = useCan()

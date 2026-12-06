@@ -5,11 +5,11 @@ import { Download, Plus } from "lucide-react"
 import type * as React from "react"
 import { DataTableViewOptions } from "@/components/data-table/data-table-view-options"
 import { Button } from "@/components/ui/button"
-import { billLabel, billTone } from "@/lib/bill-period"
-import { useCan } from "@/lib/permissions"
+import { billLabel, billTone, fromIsoDay } from "@/lib/bill-period"
+import { useCan, useRolling } from "@/lib/permissions"
 import { cn } from "@/lib/utils"
 import { useT } from "@/providers/locale-provider"
-import { usePaymentsStore } from "@/stores/payments-store"
+import { type PresetCustomer, usePaymentsStore } from "@/stores/payments-store"
 import type { Payment } from "@/types/payments"
 
 const TONES = {
@@ -17,6 +17,9 @@ const TONES = {
   current: "border-border text-muted-foreground",
   behind: "border-red-500/40 bg-red-500/10 text-red-700 dark:text-red-300",
 }
+
+const chipBase =
+  "inline-flex shrink-0 items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] leading-4"
 
 /**
  * The month and year a bill is for, coloured against `at` (the month the money came in, or
@@ -36,14 +39,19 @@ export function BillChip({
   onClick?: () => void
 }) {
   const { locale, t } = useT()
+  if (bill.valid_until) {
+    // 30-day billing: no month, the payment keeps the connection on until this day
+    const date = fromIsoDay(bill.valid_until).toLocaleDateString(
+      locale === "bn" ? "bn-BD" : "en-GB",
+      { day: "numeric", month: "short", year: "numeric" },
+    )
+    return <span className={cn(chipBase, TONES.ahead)}>{t("pay.until", { date })}</span>
+  }
   const tone = billTone(bill.billing_month, bill.billing_year, at)
   const word =
     tone === "ahead" ? t("pay.ahead") : tone === "behind" ? t("pay.behind") : ""
   const label = billLabel(bill.billing_month, bill.billing_year, locale)
-  const className = cn(
-    "inline-flex shrink-0 items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] leading-4",
-    TONES[tone],
-  )
+  const className = cn(chipBase, TONES[tone])
   if (onClick) {
     return (
       <button
@@ -86,6 +94,17 @@ export function useCollect() {
   }
 }
 
+/** Opens the payment form for a customer on a 30-day cycle: they choose for how long they pay. */
+export function useRenew() {
+  const { setPresetCustomer, setPaymentMutationType, setIsUpsertPaymentDialogOpen } =
+    usePaymentsStore()
+  return (customer: PresetCustomer) => {
+    setPresetCustomer(customer)
+    setPaymentMutationType("renew")
+    setIsUpsertPaymentDialogOpen(true)
+  }
+}
+
 /** Title, a one-line summary, and Export / Columns / Add on the right (desktop). */
 export function PaymentsHeader({
   subtitle,
@@ -93,7 +112,7 @@ export function PaymentsHeader({
   table,
 }: {
   subtitle: string
-  onExport: () => void
+  onExport?: () => void
   table?: Table<Payment>
 }) {
   const { t, p } = useT()
@@ -106,7 +125,7 @@ export function PaymentsHeader({
         <p className="text-muted-foreground text-sm">{subtitle}</p>
       </div>
       <div className="flex items-center gap-2">
-        {manage && (
+        {manage && onExport && (
           <Button variant="outline" onClick={onExport}>
             <Download />
             {t("pay.export")}
@@ -140,6 +159,7 @@ export function PaymentsTabs({
   pills?: boolean
 }) {
   const { t, num } = useT()
+  const rolling = useRolling()
   const { paymentTab, setPaymentTab } = usePaymentsStore()
   const tabs = [
     {
@@ -149,8 +169,11 @@ export function PaymentsTabs({
     },
     {
       value: "due" as const,
-      label: t("pay.dueTab"),
-      count: dueCount === undefined ? "" : t("pay.dueTabCount", { n: num(dueCount) }),
+      label: rolling ? t("pay.renewTab") : t("pay.dueTab"),
+      count:
+        dueCount === undefined
+          ? ""
+          : t(rolling ? "pay.renewTabCount" : "pay.dueTabCount", { n: num(dueCount) }),
     },
   ]
   if (pills) {

@@ -19,13 +19,17 @@ export function PaymentsUpsertDialog() {
       ? "Add Payment"
       : paymentMutationType === "collect"
         ? t("pay.collectTitle")
-        : "Edit Payment"
+        : paymentMutationType === "renew"
+          ? t("pay.renewTitle")
+          : "Edit Payment"
   const description =
     paymentMutationType === "add"
       ? "Add a new payment to the system."
       : paymentMutationType === "collect"
         ? t("pay.collectHint")
-        : "Edit the existing payment."
+        : paymentMutationType === "renew"
+          ? t("pay.renewHint")
+          : "Edit the existing payment."
 
   return (
     <Dialog
