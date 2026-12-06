@@ -16,9 +16,20 @@ export function useCan() {
   const kind = data?.kind ?? ""
   return {
     kind,
+    /** what the owner allowed this person on top of their role (owners always pass) */
+    accounts: !!data?.can_view_accounts,
+    /** reports, expenses, total revenue: owners, and people the owner allowed */
+    money: ADMIN_KINDS.includes(kind) || !!data?.can_view_accounts,
+    audit: !!data?.can_view_audit,
     /** edit/delete/import/export, approve requests, packages: Admin, Owner, Manager */
     manage: MANAGER_KINDS.includes(kind),
     /** billing, user management: Admin, Owner */
     admin: ADMIN_KINDS.includes(kind),
   }
+}
+
+/** The signed-in person's role and extra permissions, as the menus and page guards want them. */
+export function useAccess() {
+  const { kind, accounts, audit } = useCan()
+  return { kind, accounts, audit }
 }

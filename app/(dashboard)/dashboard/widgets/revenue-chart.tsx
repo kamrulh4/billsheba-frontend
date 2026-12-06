@@ -12,11 +12,11 @@ import { useT } from "@/providers/locale-provider"
 
 const MONTHS_SHOWN = 6
 
-/** Money received per month, from the same numbers as the Reports page (Admin / Manager only). */
+/** Money received per month, from the same numbers as the Reports page (owners, and people the owner allowed). */
 export function RevenueChart() {
-  const { manage } = useCan()
-  // the report endpoint refuses staff, so it is not even requested for them
-  return manage ? <Chart /> : null
+  const { money } = useCan()
+  // the report endpoint refuses anyone the owner did not allow, so it is not even requested for them
+  return money ? <Chart /> : null
 }
 
 function Chart() {
@@ -47,7 +47,7 @@ function Chart() {
           <CardTitle className="text-base">{t("dash.revenueChart")}</CardTitle>
           <p className="text-muted-foreground text-xs">{t("dash.revenueChartSub")}</p>
         </div>
-        <Link href="/reports" className="whitespace-nowrap text-primary text-sm">
+        <Link href="/accounts/reports" className="whitespace-nowrap text-primary text-sm">
           {t("dash.fullReport")}
         </Link>
       </CardHeader>

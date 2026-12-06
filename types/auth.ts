@@ -8,6 +8,10 @@ export type Session = {
   gender: string
   image: string
   kind: string
+  /** reports, expenses, total revenue (always true for owners) */
+  can_view_accounts?: boolean
+  /** the activity log (always true for owners) */
+  can_view_audit?: boolean
   created_at: Date
   updated_at: Date
   /** null for the platform owner (super admin) */

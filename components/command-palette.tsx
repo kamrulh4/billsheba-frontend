@@ -12,15 +12,15 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command"
-import { useSession } from "@/hooks/rq/use-auth-query"
-import { canSee, navItems } from "@/lib/nav"
+import { canSee, navItems, subPages } from "@/lib/nav"
+import { useAccess } from "@/lib/permissions"
 import { useT } from "@/providers/locale-provider"
 
 /** Ctrl/⌘ + K — jump to any page without hunting through the sidebar. */
 export function CommandPalette() {
   const [open, setOpen] = useState(false)
   const router = useRouter()
-  const { data: session } = useSession()
+  const access = useAccess()
   const { t } = useT()
 
   useEffect(() => {
@@ -61,8 +61,8 @@ export function CommandPalette() {
         <CommandList>
           <CommandEmpty>{t("common.noResults")}</CommandEmpty>
           <CommandGroup>
-            {navItems
-              .filter((item) => canSee(item, session?.kind))
+            {[...navItems, ...subPages]
+              .filter((item) => canSee(item, access))
               .map((item) => (
                 <CommandItem
                   key={item.url}

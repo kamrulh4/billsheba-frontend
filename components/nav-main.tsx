@@ -18,7 +18,8 @@ import { getPackageListOptions } from "@/hooks/rq/use-packages-query"
 import { getPaymentListOptions } from "@/hooks/rq/use-payment-query"
 import { getSessionsOptions } from "@/hooks/rq/use-sessions-query"
 import { getUserListOptions } from "@/hooks/rq/use-users-query"
-import { canSee, navItems } from "@/lib/nav"
+import { canSee, isCurrent, navItems } from "@/lib/nav"
+import { useAccess } from "@/lib/permissions"
 import { useT } from "@/providers/locale-provider"
 import { usePaymentsStore } from "@/stores/payments-store"
 import { Skeleton } from "./ui/skeleton"
@@ -30,7 +31,7 @@ const prefetchByUrl: Record<string, (filters?: any) => unknown> = {
   "/sessions": getSessionsOptions,
   "/payments": getPaymentListOptions,
   "/packages": getPackageListOptions,
-  "/users": getUserListOptions,
+  "/settings": getUserListOptions,
   "/organizations": getOrganizationListOptions,
 }
 
@@ -49,6 +50,7 @@ export function NavMain() {
   const queryClient = useQueryClient()
   const { paymentFilters } = usePaymentsStore()
   const { data: session } = useSession()
+  const access = useAccess()
   const { t } = useT()
   const { isMobile, setOpenMobile } = useSidebar()
 
@@ -58,7 +60,7 @@ export function NavMain() {
     <SidebarGroup>
       <SidebarMenu>
         {navItems
-          .filter((item) => canSee(item, session.kind))
+          .filter((item) => canSee(item, access))
           .map((item) => (
             <SidebarMenuItem
               key={item.url}
@@ -70,7 +72,7 @@ export function NavMain() {
               <Link href={item.url} onClick={() => isMobile && setOpenMobile(false)}>
                 <SidebarMenuButton
                   tooltip={t(item.key)}
-                  isActive={pathname === item.url || pathname.startsWith(`${item.url}/`)}
+                  isActive={isCurrent(item, pathname)}
                   className="cursor-pointer"
                 >
                   <item.icon />

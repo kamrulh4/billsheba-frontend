@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form"
 import { z } from "zod"
 import { Tx } from "@/components/tx"
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import {
   Form,
   FormControl,
@@ -23,6 +24,7 @@ import {
 } from "@/components/ui/select"
 import { useSession } from "@/hooks/rq/use-auth-query"
 import { useCreateUser, useUpdateUser } from "@/hooks/rq/use-users-query"
+import { useT } from "@/providers/locale-provider"
 import { useUsersStore } from "@/stores/users-store"
 import { genders, kinds } from "../data/data"
 
@@ -34,6 +36,9 @@ const baseSchema = z.object({
   last_name: z.string().max(50).optional(),
   gender: z.string().optional(),
   kind: z.string().optional(),
+  // what the owner allows this person to see on top of their role
+  can_view_accounts: z.boolean().optional(),
+  can_view_audit: z.boolean().optional(),
 })
 
 const addSchema = baseSchema
@@ -97,13 +102,25 @@ export function UsersUpsertForm() {
       phone: selectedUser?.phone ?? "",
       gender: selectedUser?.gender ?? "",
       kind: selectedUser?.kind ?? "",
+      can_view_accounts: selectedUser?.can_view_accounts ?? false,
+      can_view_audit: selectedUser?.can_view_audit ?? false,
       // image: selectedUser?.image ?? "",
     },
   })
 
   const role = session?.kind
+  const { t } = useT()
+  // only the owner decides who may see the money, and only for people who are not owners themselves
+  const isOwner = role === "ADMIN" || role === "OWNER"
+  const chosenKind = form.watch("kind")
+  const grantable = isOwner && (chosenKind === "MANAGER" || chosenKind === "STAFF")
 
-  function onSubmit(values: z.infer<typeof resolverSchema>) {
+  function onSubmit(raw: z.infer<typeof resolverSchema>) {
+    const values = { ...raw }
+    if (!grantable) {
+      values.can_view_accounts = undefined
+      values.can_view_audit = undefined
+    }
     if (userMutationType === "edit" && selectedUser?.uid) {
       triggerUpdateUser(
         { payload: values, uid: selectedUser.uid },
@@ -317,6 +334,38 @@ export function UsersUpsertForm() {
               )}
             />
           </div>
+          {grantable && (
+            <fieldset className="space-y-3 rounded-lg border p-4">
+              <legend className="px-1 font-medium text-sm">{t("perm.title")}</legend>
+              <p className="text-muted-foreground text-xs">{t("perm.hint")}</p>
+              {(
+                [
+                  ["can_view_accounts", "perm.accounts", "perm.accountsHint"],
+                  ["can_view_audit", "perm.audit", "perm.auditHint"],
+                ] as const
+              ).map(([name, label, hint]) => (
+                <FormField
+                  key={name}
+                  control={form.control}
+                  name={name}
+                  render={({ field }) => (
+                    <FormItem className="flex items-start gap-3 space-y-0">
+                      <FormControl>
+                        <Checkbox
+                          checked={!!field.value}
+                          onCheckedChange={(on) => field.onChange(on === true)}
+                        />
+                      </FormControl>
+                      <div className="space-y-0.5">
+                        <FormLabel className="font-medium">{t(label)}</FormLabel>
+                        <p className="text-muted-foreground text-xs">{t(hint)}</p>
+                      </div>
+                    </FormItem>
+                  )}
+                />
+              ))}
+            </fieldset>
+          )}
           {/* <FormField
             control={form.control}
             name="image"

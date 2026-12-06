@@ -9,8 +9,8 @@ import {
 } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useSession } from "@/hooks/rq/use-auth-query"
 import { canOpen } from "@/lib/nav"
+import { useAccess } from "@/lib/permissions"
 import { cn } from "@/lib/utils"
 import { useT } from "@/providers/locale-provider"
 
@@ -22,10 +22,16 @@ const navItems = [
   { href: "/settings", label: "nav.settings", icon: Settings2 },
 ] as const
 
+const SETTINGS_PAGES = ["/settings"]
+const isLit = (href: string, path: string) =>
+  href === "/settings"
+    ? SETTINGS_PAGES.some((p) => path === p || path.startsWith(`${p}/`))
+    : path === href
+
 export function MobileBottomNav() {
   const pathname = usePathname()
   const { t } = useT()
-  const { data: session } = useSession()
+  const access = useAccess()
 
   return (
     <nav
@@ -36,7 +42,7 @@ export function MobileBottomNav() {
       <div className="mx-auto max-w-screen-lg px-safe w-full">
         <div className="backdrop-blur-sm bg-card/80 border-t border-border flex justify-between items-center px-4 py-2 rounded-t-lg">
           {navItems
-            .filter((item) => canOpen(item.href, session?.kind))
+            .filter((item) => canOpen(item.href, access))
             .map((item) => {
               const Icon = item.icon
 
@@ -46,7 +52,7 @@ export function MobileBottomNav() {
                   href={item.href}
                   className={cn(
                     "flex flex-col items-center gap-1 px-2 py-1 text-xs text-muted-foreground hover:text-foreground",
-                    pathname === item.href && "text-primary outline-none",
+                    isLit(item.href, pathname) && "text-primary outline-none",
                   )}
                   aria-label={t(item.label)}
                   title={t(item.label)}
