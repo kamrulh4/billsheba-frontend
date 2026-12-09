@@ -1,6 +1,8 @@
 "use client"
 
 import { CalendarOff, Download, Phone, SearchIcon } from "lucide-react"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { useDeferredValue, useMemo, useState } from "react"
 import { FilterButton, FilterSheet, MoreMenu } from "@/components/data-table/mobile-ui"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -88,6 +90,8 @@ export function DuePayments({
   const { t, num, money } = useT()
   const { manage } = useCan()
   const collect = useCollect()
+  const router = useRouter()
+  const open = (g: DueGroup) => router.push(`/payments/due/${g.customer.id}`)
   const [search, setSearch] = useState("")
   const [area, setArea] = useState(ALL)
   const [sort, setSort] = useState<Sort>("due")
@@ -153,7 +157,7 @@ export function DuePayments({
   const chips = (g: DueGroup) => (
     <>
       {g.bills.map((b) => (
-        <BillChip key={b.id} bill={b} at={now} tag={false} onClick={() => collect(b)} />
+        <BillChip key={b.id} bill={b} at={now} tag={false} />
       ))}
       {g.given > 0 && (
         <span className="text-muted-foreground text-xs">
@@ -170,6 +174,7 @@ export function DuePayments({
       <a
         href={tel}
         aria-label={`Call ${g.customer.name}`}
+        onClick={(e) => e.stopPropagation()}
         className="flex size-9 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 active:bg-emerald-500/25 dark:text-emerald-400"
       >
         <Phone className="size-4" />
@@ -190,9 +195,12 @@ export function DuePayments({
 
   const who = (g: DueGroup) => (
     <div className="min-w-0">
-      <div className="truncate font-semibold">
+      <Link
+        href={`/payments/due/${g.customer.id}`}
+        className="block truncate font-semibold hover:underline"
+      >
         {g.customer.name || g.customer.username}
-      </div>
+      </Link>
       <div className="truncate text-muted-foreground text-xs">
         {[g.customer.username, g.customer.area].filter(Boolean).join(" · ")}
       </div>
@@ -259,13 +267,20 @@ export function DuePayments({
             : shown.map((g) => (
                 <div
                   key={g.customer.id}
-                  className="grid grid-cols-[minmax(10rem,14rem)_1fr_auto_auto_auto] items-center gap-4 px-4 py-3"
+                  onClick={() => open(g)}
+                  className="grid cursor-pointer grid-cols-[minmax(10rem,14rem)_1fr_auto_auto_auto] items-center gap-4 px-4 py-3 hover:bg-muted/40"
                 >
                   {who(g)}
                   <div className="flex flex-wrap items-center gap-1">{chips(g)}</div>
                   {totals(g)}
                   {call(g)}
-                  <Button size="sm" onClick={() => collect(g.bills[g.bills.length - 1])}>
+                  <Button
+                    size="sm"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      collect(g.bills[g.bills.length - 1])
+                    }}
+                  >
                     {t("pay.collect")}
                   </Button>
                 </div>
@@ -337,7 +352,8 @@ export function DuePayments({
             : shown.map((g) => (
                 <div
                   key={g.customer.id}
-                  className="space-y-2.5 rounded-2xl border bg-card p-3"
+                  onClick={() => open(g)}
+                  className="cursor-pointer space-y-2.5 rounded-2xl border bg-card p-3 active:bg-muted/40"
                 >
                   <div className="flex items-start gap-2.5">
                     <Avatar className="size-11 rounded-xl">
@@ -356,7 +372,10 @@ export function DuePayments({
                     {call(g)}
                     <Button
                       className="h-10 flex-1 rounded-xl"
-                      onClick={() => collect(g.bills[g.bills.length - 1])}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        collect(g.bills[g.bills.length - 1])
+                      }}
                     >
                       {t("pay.collect")}
                     </Button>
