@@ -77,6 +77,10 @@ export function CustomersTable() {
     data: hydrated ? rows! : undefined!,
     loading: isLoading || !hydrated,
     initialVisibility: { presence: false, package_id: false },
+    onRowClick: (row) => {
+      setSelectedCustomer(row.original)
+      setIsViewCustomerDialogOpen(true)
+    },
   })
 
   return (

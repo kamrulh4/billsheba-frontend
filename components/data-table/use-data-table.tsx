@@ -38,6 +38,8 @@ interface DataTableProps<TData, TValue> {
   initialVisibility?: VisibilityState
   /** Filters already applied on the first render. */
   initialFilters?: ColumnFiltersState
+  /** Makes a click on a row (not on a button or link inside it) do something, e.g. open it. */
+  onRowClick?: (row: Row<TData>) => void
   /** A header row whenever this key changes from one row to the next (e.g. the day). Left out while sorted. */
   groupRow?: (
     row: Row<TData>,
@@ -55,6 +57,7 @@ export function useDataTable<TData, TValue>({
   initialVisibility = {},
   initialFilters = [],
   groupRow,
+  onRowClick,
 }: DataTableProps<TData, TValue>) {
   const { p } = useT()
   const [rowSelection, setRowSelection] = React.useState({})
@@ -166,7 +169,28 @@ export function useDataTable<TData, TValue>({
                           </TableCell>
                         </TableRow>
                       )}
-                      <TableRow data-state={row.getIsSelected() && "selected"}>
+                      <TableRow
+                        data-state={row.getIsSelected() && "selected"}
+                        className={onRowClick ? "cursor-pointer" : undefined}
+                        onClick={
+                          onRowClick
+                            ? (e) => {
+                                // buttons, links and menus inside the row keep their own clicks (menus
+                                // render elsewhere but their clicks still bubble up through React);
+                                // so does selecting text
+                                const target = e.target as HTMLElement
+                                if (
+                                  target.closest(
+                                    "button, a, input, label, [role=menu], [role=menuitem], [role=dialog]",
+                                  ) ||
+                                  window.getSelection()?.toString()
+                                )
+                                  return
+                                onRowClick(row)
+                              }
+                            : undefined
+                        }
+                      >
                         {row.getVisibleCells().map((cell) => (
                           <TableCell key={cell.id}>
                             {flexRender(cell.column.columnDef.cell, cell.getContext())}
