@@ -38,7 +38,7 @@ import { billLabel, packagePrice } from "@/lib/bill-period"
 import { useRolling } from "@/lib/permissions"
 import { cn } from "@/lib/utils"
 import { useT } from "@/providers/locale-provider"
-import { usePaymentsStore } from "@/stores/payments-store"
+import { type PresetCustomer, usePaymentsStore } from "@/stores/payments-store"
 import { months, paymentMethods } from "../data/data"
 import { CustomerSelect } from "./customer-select-form"
 import { RollingPeriod } from "./rolling-period"
@@ -62,14 +62,19 @@ const formSchema = z.object({
   note: z.string().optional(),
 })
 
-export function PaymentsUpsertForm() {
+/**
+ * The one payment form. In the dialog it can add, collect, renew or edit. With `customer` it is the quick
+ * version used inside that customer's own page: the customer is fixed, the month and year start at now, the
+ * amount at the package price, and only the few fields that matter are shown.
+ */
+export function PaymentsUpsertForm({ customer }: { customer?: PresetCustomer }) {
   const { t, locale } = useT()
-  const {
-    setIsUpsertPaymentDialogOpen,
-    paymentMutationType,
-    selectedPayment,
-    presetCustomer,
-  } = usePaymentsStore()
+  const quick = !!customer
+  const store = usePaymentsStore()
+  const { setIsUpsertPaymentDialogOpen } = store
+  const paymentMutationType = quick ? "add" : store.paymentMutationType
+  const selectedPayment = quick ? undefined : store.selectedPayment
+  const presetCustomer = customer ?? store.presetCustomer
   const { mutate: triggerCreatePayment, isPending: isCreatePaymentPending } =
     useCreatePayment()
   const { mutate: triggerUpdatePayment, isPending: isUpdatePaymentPending } =
@@ -125,15 +130,18 @@ export function PaymentsUpsertForm() {
       return
     }
     triggerCreatePayment(values, {
-      onSuccess: () => setIsUpsertPaymentDialogOpen(false),
+      onSuccess: () => {
+        if (quick) form.reset()
+        else setIsUpsertPaymentDialogOpen(false)
+      },
     })
   }
 
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <CustomerSelect />
+        <div className={cn("grid grid-cols-1 gap-4", !quick && "md:grid-cols-2")}>
+          {!quick && <CustomerSelect />}
 
           {!rolling && (
             <FormField
@@ -149,8 +157,8 @@ export function PaymentsUpsertForm() {
                     <div className="flex h-9 items-center gap-2 rounded-md border bg-muted/50 px-3 font-medium text-sm">
                       <CalendarIcon className="size-4 text-muted-foreground" />
                       {billLabel(
-                        selectedPayment.billing_month,
-                        selectedPayment.billing_year,
+                        selectedPayment?.billing_month ?? "",
+                        selectedPayment?.billing_year ?? "",
                         locale,
                       )}
                     </div>
@@ -293,95 +301,104 @@ export function PaymentsUpsertForm() {
             />
           )}
 
-          <FormField
-            control={form.control}
-            name="payment_date"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>
-                  <Tx>Payment Date</Tx>
-                </FormLabel>
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <FormControl>
-                      <Button
-                        variant={"outline"}
-                        className={cn(
-                          "w-full pl-3 text-left font-normal",
-                          !field.value && "text-muted-foreground",
-                        )}
-                      >
-                        {field.value ? (
-                          format(field.value, "MM/dd/yyyy")
-                        ) : (
-                          <span>
-                            <Tx>Pick a date</Tx>
-                          </span>
-                        )}
-                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                      </Button>
-                    </FormControl>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar
-                      mode="single"
-                      selected={field.value}
-                      onSelect={field.onChange}
-                      captionLayout="dropdown"
-                    />
-                  </PopoverContent>
-                </Popover>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+          {!quick && (
+            <>
+              <FormField
+                control={form.control}
+                name="payment_date"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>
+                      <Tx>Payment Date</Tx>
+                    </FormLabel>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <FormControl>
+                          <Button
+                            variant={"outline"}
+                            className={cn(
+                              "w-full pl-3 text-left font-normal",
+                              !field.value && "text-muted-foreground",
+                            )}
+                          >
+                            {field.value ? (
+                              format(field.value, "MM/dd/yyyy")
+                            ) : (
+                              <span>
+                                <Tx>Pick a date</Tx>
+                              </span>
+                            )}
+                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                          </Button>
+                        </FormControl>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto p-0" align="start">
+                        <Calendar
+                          mode="single"
+                          selected={field.value}
+                          onSelect={field.onChange}
+                          captionLayout="dropdown"
+                        />
+                      </PopoverContent>
+                    </Popover>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
+              <FormField
+                control={form.control}
+                name="transaction_id"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>
+                      <Tx>Transaction ID</Tx>
+                    </FormLabel>
+                    <FormControl>
+                      <Input placeholder="Enter transaction ID" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </>
+          )}
+        </div>
+
+        {!quick && (
           <FormField
             control={form.control}
-            name="transaction_id"
+            name="note"
             render={({ field }) => (
               <FormItem>
                 <FormLabel>
-                  <Tx>Transaction ID</Tx>
+                  <Tx>Notes</Tx>
                 </FormLabel>
                 <FormControl>
-                  <Input placeholder="Enter transaction ID" {...field} />
+                  <Textarea placeholder="Additional notes about the payment" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
             )}
           />
-        </div>
-
-        <FormField
-          control={form.control}
-          name="note"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>
-                <Tx>Notes</Tx>
-              </FormLabel>
-              <FormControl>
-                <Textarea placeholder="Additional notes about the payment" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        )}
 
         <div className="flex justify-end gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              setIsUpsertPaymentDialogOpen(false)
-            }}
-          >
-            <X />
-            <Tx>Cancel</Tx>
-          </Button>
+          {!quick && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setIsUpsertPaymentDialogOpen(false)
+              }}
+            >
+              <X />
+              <Tx>Cancel</Tx>
+            </Button>
+          )}
           <Button
             type="submit"
+            className={cn(quick && "w-full")}
             loading={isCreatePaymentPending || isUpdatePaymentPending}
             disabled={isCreatePaymentPending || isUpdatePaymentPending}
           >

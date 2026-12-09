@@ -19,10 +19,10 @@ import { PaymentsUpsertDialog } from "./payments-upsert-dialog"
 const left = (b: Payment) =>
   Math.max(0, Number(b.bill_amount) - Number(b.discount || 0) - Number(b.amount || 0))
 
-/** One customer's unpaid bills, month by month, each with its own Collect (and Delete for managers). */
+/** One customer's unpaid bills, month by month, each with its own Collect (and Delete for the owner). */
 export function DueCustomerDetail({ customerId }: { customerId: number }) {
   const { t, num, money, locale } = useT()
-  const { manage } = useCan()
+  const { admin } = useCan()
   const collect = useCollect()
   const hydrated = useHydrated()
   const due = useGetDueList()
@@ -130,7 +130,7 @@ export function DueCustomerDetail({ customerId }: { customerId: number }) {
               {Number(b.amount) > 0 ? money(Number(b.amount)) : "—"}
             </span>
             <div className="col-span-2 flex justify-end gap-2 md:order-6 md:col-span-1 md:w-44">
-              {manage && (
+              {admin && (
                 <Button
                   size="sm"
                   variant="outline"

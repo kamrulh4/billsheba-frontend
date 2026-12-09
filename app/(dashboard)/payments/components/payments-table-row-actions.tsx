@@ -34,7 +34,7 @@ export function PaymentsTableRowActions({ row }: PaymentsTableRowActionsProps) {
   const { mutate: triggerDeletePayment } = useDeletePayment()
 
   const [open, setOpen] = useState(false)
-  const { manage } = useCan()
+  const { admin } = useCan()
 
   function onDeleteHandler() {
     triggerDeletePayment(row.original.uid)
@@ -77,7 +77,7 @@ export function PaymentsTableRowActions({ row }: PaymentsTableRowActionsProps) {
             <Tx>Edit</Tx>
           </DropdownMenuItem>
 
-          {manage && (
+          {admin && (
             <>
               <DropdownMenuSeparator />
               <DropdownMenuItem

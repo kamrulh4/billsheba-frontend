@@ -1,20 +1,14 @@
 import { format } from "date-fns"
-import { Plus } from "lucide-react"
 import { Tx } from "@/components/tx"
-import { Button } from "@/components/ui/button"
 import { useGetCustomerPayments } from "@/hooks/rq/use-customers-query"
 import { billLabel, fromIsoDay } from "@/lib/bill-period"
 import { useT } from "@/providers/locale-provider"
 import { useCustomersStore } from "@/stores/customers-store"
-import { usePaymentsStore } from "@/stores/payments-store"
-import { PaymentsUpsertDialog } from "../../payments/components/payments-upsert-dialog"
+import { PaymentsUpsertForm } from "../../payments/components/payments-upsert-form"
 
 export function CustomersPaymentHistoryTab() {
   const { selectedCustomer } = useCustomersStore()
   const { t, locale } = useT()
-  // adding a payment is the same form as on the Payments page, with this customer already chosen
-  const { setPresetCustomer, setPaymentMutationType, setIsUpsertPaymentDialogOpen } =
-    usePaymentsStore()
 
   const {
     data: payments,
@@ -108,24 +102,13 @@ export function CustomersPaymentHistoryTab() {
           </table>
         </div>
       </div>
-      <div className="w-full space-y-3 rounded-lg border bg-card p-4 text-card-foreground shadow-sm lg:max-w-xs">
+      <div className="w-full space-y-3 rounded-lg border bg-card p-4 text-card-foreground shadow-sm lg:max-w-sm">
         <div className="font-semibold text-lg">
           <Tx>Quick Actions</Tx>
         </div>
-        <p className="text-muted-foreground text-sm">{t("pay.customerHint")}</p>
-        <Button
-          className="w-full"
-          onClick={() => {
-            setPresetCustomer(selectedCustomer)
-            setPaymentMutationType("add")
-            setIsUpsertPaymentDialogOpen(true)
-          }}
-        >
-          <Plus />
-          <Tx>Add Payment</Tx>
-        </Button>
+        {/* the same payment form as on the Payments page, with this customer already chosen */}
+        <PaymentsUpsertForm key={selectedCustomer.uid} customer={selectedCustomer} />
       </div>
-      <PaymentsUpsertDialog />
     </div>
   )
 }
