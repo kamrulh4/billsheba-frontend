@@ -3,9 +3,9 @@
 import { Table } from "@tanstack/react-table"
 import { SearchIcon } from "lucide-react"
 import { useEffect, useState } from "react"
-
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
 import { cn } from "@/lib/utils"
+import { useT } from "@/providers/locale-provider"
 
 type Props<TData> = {
   table: Table<TData>
@@ -22,6 +22,7 @@ export function DataTableSearch<TData>({
   className,
   placeholder,
 }: Props<TData>) {
+  const { p } = useT()
   const [inputValue, setInputValue] = useState(
     (table.getColumn(searchField)?.getFilterValue() as string) ?? "",
   )
@@ -37,7 +38,7 @@ export function DataTableSearch<TData>({
   return (
     <InputGroup className={cn("w-full md:w-[280px] h-8", className)}>
       <InputGroupInput
-        placeholder={placeholder || "Search..."}
+        placeholder={p(placeholder || "Search...")}
         value={inputValue}
         onChange={(e) => setInputValue(e.target.value)}
       />

@@ -19,6 +19,10 @@ export function UsersTable() {
     columns,
     data: usersData?.results!,
     loading: isLoading,
+    onRowClick: (row) => {
+      setSelectedUser(row.original)
+      setIsViewUserDialogOpen(true)
+    },
   })
 
   return (

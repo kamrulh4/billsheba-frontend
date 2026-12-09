@@ -8,7 +8,7 @@ import { PaymentsUpsertForm } from "../../payments/components/payments-upsert-fo
 
 export function CustomersPaymentHistoryTab() {
   const { selectedCustomer } = useCustomersStore()
-  const { t, locale } = useT()
+  const { t, p, locale } = useT()
 
   const {
     data: payments,
@@ -86,7 +86,7 @@ export function CustomersPaymentHistoryTab() {
                       <span
                         className={`px-2 py-1 rounded text-xs ${payment.paid ? "bg-green-100 text-green-800" : "bg-orange-100 text-orange-800"}`}
                       >
-                        {payment.paid ? "Paid" : "Pending"}
+                        {payment.paid ? p("Paid") : p("Pending")}
                       </span>
                     </td>
                   </tr>

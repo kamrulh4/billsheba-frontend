@@ -111,6 +111,10 @@ export function PaidPayments({
     data: rows!,
     loading,
     initialVisibility: { payment_method: false, area: false },
+    onRowClick: (row) => {
+      setSelectedPayment(row.original)
+      setIsViewPaymentDialogOpen(true)
+    },
     groupRow: (row, table) => ({
       key: dayKey(row.original),
       label: dayLabel(row.original),

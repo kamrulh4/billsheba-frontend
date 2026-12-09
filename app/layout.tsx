@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next"
 import { Geist, Geist_Mono } from "next/font/google"
+import { RegisterServiceWorker } from "@/components/register-service-worker"
 import "./globals.css"
 import { JsonLd } from "@/components/json-ld"
 import { Toaster } from "@/components/ui/sonner"
@@ -64,7 +65,7 @@ export const metadata: Metadata = {
       { url: "/favicon.ico", sizes: "any" },
       { url: "/icon.svg", type: "image/svg+xml" },
     ],
-    apple: "/icon.svg",
+    apple: "/apple-touch-icon.png",
   },
   manifest: "/manifest.webmanifest",
   category: "technology",
@@ -100,6 +101,7 @@ export default function RootLayout({
         </ThemeProvider>
 
         <Toaster richColors />
+        <RegisterServiceWorker />
       </body>
     </html>
   )

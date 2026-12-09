@@ -14,7 +14,7 @@ export function PaymentsUpsertDialog() {
   const { isUpsertPaymentDialogOpen, setIsUpsertPaymentDialogOpen, paymentMutationType } =
     usePaymentsStore()
 
-  const { t } = useT()
+  const { t, p } = useT()
   // however the form was closed (saved, cancelled, clicked away), the next one starts blank
   useEffect(() => {
     if (!isUpsertPaymentDialogOpen) {
@@ -50,8 +50,8 @@ export function PaymentsUpsertDialog() {
     >
       <DialogContent className="max-h-[90vh] max-w-[100vw] rounded-none md:rounded-lg lg:!max-w-[50vw] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
+          <DialogTitle>{p(title)}</DialogTitle>
+          <DialogDescription>{p(description)}</DialogDescription>
         </DialogHeader>
         <PaymentsUpsertForm />
       </DialogContent>

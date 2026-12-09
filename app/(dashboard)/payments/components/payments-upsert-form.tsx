@@ -68,7 +68,7 @@ const formSchema = z.object({
  * amount at the package price, and only the few fields that matter are shown.
  */
 export function PaymentsUpsertForm({ customer }: { customer?: PresetCustomer }) {
-  const { t, locale } = useT()
+  const { t, p, locale } = useT()
   const quick = !!customer
   const store = usePaymentsStore()
   const { setIsUpsertPaymentDialogOpen } = store
@@ -408,8 +408,8 @@ export function PaymentsUpsertForm({ customer }: { customer?: PresetCustomer }) 
               : paymentMutationType === "renew"
                 ? t("pay.renew")
                 : paymentMutationType === "edit"
-                  ? "Update Payment"
-                  : "Create Payment"}
+                  ? p("Update Payment")
+                  : p("Create Payment")}
           </Button>
         </div>
       </form>
