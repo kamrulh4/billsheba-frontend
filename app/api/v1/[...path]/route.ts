@@ -64,10 +64,14 @@ async function handle(req: NextRequest, ctx: { params: Promise<{ path: string[] 
 
   let upstream: Response
   try {
-    upstream = await callBackend(req, path, body, store.get(ACCESS_COOKIE)?.value)
+    const access = store.get(ACCESS_COOKIE)?.value
+    const mayRefresh = !TOKEN_ENDPOINTS.has(path)
+    // The access cookie dies with its token, so no cookie means: refresh before asking.
+    const early = !access && mayRefresh ? await refreshAccessToken() : null
+    upstream = await callBackend(req, path, body, access ?? early ?? undefined)
 
-    // Expired access token: refresh once and replay the request.
-    if (upstream.status === 401 && !TOKEN_ENDPOINTS.has(path)) {
+    // Rejected access token: refresh once and replay the request.
+    if (upstream.status === 401 && mayRefresh && !early) {
       const fresh = await refreshAccessToken()
       if (fresh) upstream = await callBackend(req, path, body, fresh)
     }

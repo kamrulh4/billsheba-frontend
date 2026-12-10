@@ -106,6 +106,7 @@ function deleteCustomerOptions() {
 function getCustomerPaymentsOptions(uid: string) {
   return queryOptions({
     queryKey: ["customers", "payments", uid],
+    enabled: !!uid,
     queryFn: () =>
       httpV1
         .request<PaymentResponse>({

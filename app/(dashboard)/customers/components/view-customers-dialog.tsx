@@ -12,8 +12,12 @@ export function ViewCustomersDialog() {
   const { isViewCustomerDialogOpen, setIsViewCustomerDialogOpen, selectedCustomer } =
     useCustomersStore()
 
+  // the open flag outlives a page change, the selected customer may not
   return (
-    <Dialog open={isViewCustomerDialogOpen} onOpenChange={setIsViewCustomerDialogOpen}>
+    <Dialog
+      open={isViewCustomerDialogOpen && !!selectedCustomer.uid}
+      onOpenChange={setIsViewCustomerDialogOpen}
+    >
       <DialogContent className="flex flex-col h-[90vh] max-w-[100vw] lg:!max-w-[70vw] overflow-y-auto rounded-none md:rounded-lg">
         <DialogHeader>
           <DialogTitle>{selectedCustomer.name}</DialogTitle>
